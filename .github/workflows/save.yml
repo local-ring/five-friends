@@ -1,0 +1,35 @@
+# Once a day, saves the scores and play counts of Five Friends into a private repository.
+# This job is public because GitHub runs it for free here; the data and the script are private.
+# It starts only on schedule or by hand, never for pull requests, so nobody else can use its secrets.
+name: Save scores and plays
+
+on:
+  schedule:
+    - cron: '23 10 * * *' # every day, 10:23 UTC
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions: {} # nothing in this repository is needed
+
+concurrency: save
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: local-ring/five-friends-scores
+          ref: main
+          ssh-key: ${{ secrets.SCORES_DEPLOY_KEY }} # can write to that one repository only
+      - run: node save.mjs
+        env:
+          PLAYS_PRIVATE_KEY: ${{ secrets.PLAYS_PRIVATE_KEY }} # opens the sealed network addresses
+      - name: Commit what changed
+        run: |
+          git add scores.json plays.json README.md
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m 'Save scores and plays'
+          git push --quiet
