@@ -1,36 +1,3193 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>五个好朋友</title>
-<style>:root{--ink: #26382b;--soft-ink: #43574a;--page: #cfe8cc;--panel: #f3f8f0;--cell: #eaf3e6;--grid: #a5c4a4;--accent: #3c6e55;--selected: #fbeec2;--board: min( calc(100vw - 16px) , calc(100vh - 168px) , 780px)}@supports (height: 100dvh){:root{--board: min( calc(100vw - 16px) , calc(100dvh - 168px) , 780px)}}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:var(--page);color:var(--ink);font:18px/1.35 system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif;-webkit-tap-highlight-color:transparent}@supports (height: 100dvh){body{min-height:100dvh}}.bar{width:max(var(--board),min(100%,340px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.bar>:first-child{justify-self:start}.bar>:last-child{justify-self:end}.label{color:var(--soft-ink);font-size:15px}.button{min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}.button.quiet{background:var(--panel);color:var(--ink)}.button:hover{filter:brightness(1.06)}:focus-visible{outline:3px solid #1d5fae;outline-offset:2px}.tools{display:flex;justify-content:space-between}.next{display:flex;flex-direction:column;align-items:center}.next-pieces{display:flex;gap:4px}.next-pieces .piece{position:static;width:36px;height:36px}.scores{text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}.scores strong{font-size:30px}.board{position:relative;width:var(--board);height:var(--board);display:grid;grid-template:repeat(9,1fr) / repeat(9,1fr);gap:2px;padding:4px;border-radius:12px;background:var(--grid);touch-action:manipulation;user-select:none;-webkit-user-select:none}.cell{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:5px;background:var(--cell);cursor:pointer}.cell:focus-visible{z-index:2;outline-offset:0}.piece{position:absolute;inset:4%;display:block;pointer-events:none}.piece img{display:block;width:100%;height:100%}.cell.selected{background:var(--selected);box-shadow:inset 0 0 0 3px var(--accent)}.cell.selected .piece{animation:bounce .55s ease-in-out infinite alternate}.cell.blocked .piece{animation:shake .35s linear}.piece.moving{inset:auto;z-index:3}.piece.arriving{animation:arrive .24s ease-out}.piece.clearing{animation:vanish .42s ease-in forwards}.points{position:absolute;z-index:4;transform:translate(-50%,-50%);padding:2px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:28px;font-weight:700;pointer-events:none;animation:rise .9s ease-out forwards}@keyframes bounce{0%{transform:translateY(3%) scale(.96)}to{transform:translateY(-5%) scale(1.02)}}@keyframes shake{20%,60%{transform:translate(-9%)}40%,80%{transform:translate(9%)}}@keyframes arrive{0%{transform:scale(0)}}@keyframes vanish{30%{transform:scale(1.14);opacity:1}to{transform:scale(0);opacity:0}}@keyframes rise{70%{opacity:1}to{opacity:0;margin-top:-48px}}.message{position:fixed;left:50%;bottom:76px;z-index:5;max-width:92vw;transform:translate(-50%);padding:10px 18px;border-radius:12px;background:var(--ink);color:#fff;opacity:0;visibility:hidden;transition:opacity .15s}.message.visible{opacity:1;visibility:visible}dialog{width:min(94vw,480px);max-height:92vh;overflow:auto;padding:22px;border:0;border-radius:18px;background:var(--panel);color:var(--ink)}dialog::backdrop{background:#26382b7f}dialog h2{margin:0 0 10px;font-size:26px}dialog h3{margin:18px 0 8px;font-size:19px}dialog p{margin:0 0 14px}dialog .detail{color:var(--soft-ink);font-size:14px}dialog p.detail{margin:8px 0}dialog p:empty{margin:0}summary{padding:10px 0;color:var(--soft-ink);font-size:16px;cursor:pointer}details{margin-top:10px}details+details{margin-top:0}.button:disabled{opacity:.6}.final{margin:0;font-size:52px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.warning{margin-top:14px;color:var(--accent)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.actions .button{flex:1 1 auto}dialog>.actions{position:sticky;bottom:-22px;margin-bottom:-22px;padding:8px 0 22px;background:var(--panel)}.actions-row{display:flex;flex-wrap:wrap;gap:10px}.actions-row .button{flex:1 1 auto}dialog .button.quiet{background:var(--cell)}.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs .button{flex:1;padding:8px 4px}.tabs .button[aria-pressed=true]{background:var(--ink);color:#fff}.table-wrap{max-height:46vh;overflow-y:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:15px;font-weight:500;color:var(--soft-ink)}th,td{padding:6px 4px;border-bottom:1px solid var(--cell)}td.name{word-break:break-word}.number{text-align:right}tr.current{background:var(--selected);font-weight:700}.sets{display:grid;gap:8px}.set{display:grid;gap:4px;padding:10px 12px;border:3px solid transparent;border-radius:14px;background:var(--cell);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.set[aria-pressed=true]{border-color:var(--accent);font-weight:700}.set-pictures{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.set-pictures img{display:block;width:100%}.names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.name-form{display:flex;gap:8px}.name-form input{flex:1;min-width:0;min-height:48px;padding:8px 12px;border:2px solid var(--grid);border-radius:12px;background:#fff;color:var(--ink);font:inherit}@media(max-width:480px){.button{padding:8px 10px}.tools{gap:6px}.tools .button,.bar{font-size:16px}.next-pieces .piece{width:30px;height:30px}}@media(prefers-reduced-motion:reduce){.cell.selected .piece,.cell.blocked .piece,.piece.arriving{animation:none}.piece.clearing{animation:none;opacity:.35}.points{animation:none}}@media(max-width:380px){.tools .button{padding:8px;font-size:14px;white-space:nowrap}}</style>
-</head>
-<body>
-<header class="bar">
-  <button id="restart" class="button" type="button"></button>
-  <div class="next"><span id="next-label" class="label"></span><span id="next" class="next-pieces"></span></div>
-  <div class="scores">
-    <div><span id="score-label" class="label"></span> <strong id="score">0</strong></div>
-    <div class="best"><span id="best-label" class="label"></span> <span id="best">0</span></div>
-  </div>
-</header>
-<main>
-  <div id="board" class="board" role="group"></div>
-</main>
-<footer class="bar tools">
-  <button id="settings" class="button quiet" type="button"></button>
-  <button id="music" class="button quiet" type="button"></button>
-  <button id="leaderboard" class="button" type="button"></button>
-</footer>
-<div id="message" class="message" role="status" aria-live="polite"></div>
-<dialog id="dialog"></dialog>
-<script>"use strict";(()=>{var Nt="five-friends";var Me={mode:"readwrite"};function Ae(e,t){return new Promise((n,o)=>{let r=indexedDB.open(Nt,1);r.onupgradeneeded=()=>{r.result.createObjectStore("files")},r.onerror=()=>o(r.error),r.onsuccess=()=>{let s=r.result,a=s.transaction("files",e),i=t(a.objectStore("files"));a.oncomplete=()=>{s.close(),n(i.result)},a.onabort=()=>{s.close(),o(a.error)}}})}var he=class{#e=null;#t="off";#n=0;#o=Promise.resolve();#r;#s;constructor(t,n){this.#r=t,this.#s=n}get supported(){return"showSaveFilePicker"in window}get status(){return this.#t}get fileName(){return this.#e?.name??""}async resume(){if(this.supported)try{let t=await Ae("readonly",n=>n.get("autosave"));if(!t||this.#e)return;this.#e=t,this.#t=await t.queryPermission(Me)==="granted"?"on":"ask",this.changed()}catch(t){console.warn("Could not look up the autosave file",t)}}async choose(t){let n;try{n=await window.showSaveFilePicker({id:"five-friends",suggestedName:t,types:[{description:"Five Friends",accept:{"application/json":[".json"]}}]})}catch(o){if(o instanceof DOMException&&o.name==="AbortError")return;throw o}this.#e=n,this.#t="on",await this.flush();try{await Ae("readwrite",o=>o.put(n,"autosave"))}catch(o){console.warn("The file will have to be chosen again next time",o)}}async allow(){this.#e&&(this.#t=await this.#e.requestPermission(Me)==="granted"?"on":"ask",this.#t==="on"&&await this.flush())}async stop(){clearTimeout(this.#n),this.#e=null,this.#t="off",await Ae("readwrite",t=>t.delete("autosave"))}changed(){this.#t==="on"&&(clearTimeout(this.#n),this.#n=window.setTimeout(()=>{this.flush()},800))}flush(){return clearTimeout(this.#n),this.#o=this.#o.then(()=>this.#a()),this.#o}async#a(){let t=this.#e;if(!(!t||this.#t!=="on"))try{let n=await t.createWritable();try{await n.write(this.#r()),await n.close()}catch(o){throw await n.abort().catch(()=>{}),o}}catch(n){if(console.warn("Autosave failed",n),this.#e!==t)return;let o=await t.queryPermission(Me).catch(()=>"granted");this.#t=o==="granted"?"failed":"ask",this.#s()}}};var L={boardSize:9,initialPieces:5,minLine:5,linePoints:[50,100,150,200,300],extraPoints:100,playMinutes:30,restMinutes:5},K={easy:{kindCount:5,piecesPerTurn:3},normal:{kindCount:6,piecesPerTurn:3},classic:{kindCount:7,piecesPerTurn:3},hard:{kindCount:7,piecesPerTurn:4}},ee=Object.keys(K),H="classic",ie=e=>ee.some(t=>t===e),ve={repository:"local-ring/five-friends-scores",file:"scores.json",keepPerLevel:100};var Bt=L.playMinutes*6e4,Gt=L.restMinutes*6e4,Ot=5e3;function qe(e,t,n){if(!n)return e;let o=Math.max(0,t-e.last);return{played:o>=Gt?0:e.played+Math.min(o,Ot),last:t}}var Ue=e=>e.played>=Bt;function Ve(e,t){try{let n=JSON.parse(e??"null");if(Number.isFinite(n?.played)&&Number.isFinite(n?.last)&&n.last<=t)return{played:Math.max(0,n.played),last:n.last}}catch{}return{played:0,last:t}}var Qt=[{main:"#f2c23a",light:"#fde79a",dark:"#d99a1c"},{main:"#69b35c",light:"#b5df9b",dark:"#468f42"},{main:"#ee7d3b",light:"#fdbb74",dark:"#d0552a"},{main:"#559bd8",light:"#aad6f5",dark:"#3576b8"},{main:"#f08fb0",light:"#fcc9d9",dark:"#d9658f"},{main:"#8d75c4",light:"#c3b3e8",dark:"#6a51a5"},{main:"#a9b1bd",light:"#eef2f7",dark:"#6f7a8b"}],be="#33302e",B=(e,t,n,o,r,s="")=>`<ellipse cx="${e}" cy="${t}" rx="${n}" ry="${o}" fill="${r}" ${s}/>`,V=(e,t,n="")=>`<path d="${e}" fill="${t}" ${n}/>`,le=(e,t,n=be)=>V(e,"none",`stroke="${n}" stroke-width="${t}"`),te=e=>`${e}<g transform="matrix(-1 0 0 1 100 0)">${e}</g>`,We=(e,t,n)=>`M${e-n} ${t}a${n} ${n} 0 1 0 ${2*n} 0a${n} ${n} 0 1 0 ${-2*n} 0Z`;function Ft(e,t){let n=(o,r)=>`${(o[0]+(r[0]-o[0])*t).toFixed(1)} ${(o[1]+(r[1]-o[1])*t).toFixed(1)}`;return`${e.map((o,r)=>{let s=e[(r+e.length-1)%e.length],a=e[(r+1)%e.length];return`${r?"L":"M"}${n(o,s)}Q${o[0].toFixed(1)} ${o[1].toFixed(1)} ${n(o,a)}`}).join("")}Z`}var Ht=Ft(Array.from({length:10},(e,t)=>{let n=t%2?28:46,o=-Math.PI/2+t*Math.PI/5;return[50+n*Math.cos(o),54+n*Math.sin(o)]}),.36),_t=Array.from({length:5},(e,t)=>{let n=-Math.PI/2+t*2*Math.PI/5;return We(Number((50+22*Math.cos(n)).toFixed(1)),Number((53+21*Math.sin(n)).toFixed(1)),19)}).join(""),Zt=[Ht,"M50 33C71 33 83 46 83 62C83 80 69 90 50 90C31 90 17 80 17 62C17 46 29 33 50 33Z","M55 7C57 23 82 33 83 58C84 79 69 90 50 90C31 90 16 79 17 58C18 45 27 40 29 26C36 30 39 35 40 41C48 33 55 22 55 7Z","M53 8C56 27 82 43 82 63C82 81 68 90 50 90C32 90 18 81 18 63C18 44 47 28 53 8Z",_t,We(50,57,33),"M29 89C11 89 7 73 17 64C10 50 22 39 33 42C37 22 63 21 68 38C83 34 93 49 84 63C94 73 89 89 71 89Z"],jt=[54,62,64,65,53,63,62];function Kt(e,t,n){let o=50-n;return te(e===0?le(`M${o-4.5} ${t+2}Q${o} ${t-5} ${o+4.5} ${t+2}`,2.6):e===5?le(`M${o-4.5} ${t-1}Q${o} ${t+5} ${o+4.5} ${t-1}`,2.6):B(o,t,3.7,4.3,be)+B(o+1.2,t-1.5,1.3,1.3,"#fff"))}function qt(e,t){switch(e){case 2:return V(`M44 ${t+6}Q50 ${t+8} 56 ${t+6}Q55 ${t+14} 50 ${t+14}Q45 ${t+14} 44 ${t+6}Z`,"#8c2f28",`stroke="${be}" stroke-width="1.6"`);case 3:return le(`M44 ${t+7}Q47 ${t+11} 50 ${t+7}Q53 ${t+11} 56 ${t+7}`,2.2);case 5:return B(50,t+9,2.2,2.6,be);default:return le(`M45.5 ${t+7}Q50 ${t+(e===6?13:12)} 54.5 ${t+7}`,2.3)}}function Ut(e){let t=jt[e],n=e===4?9:12;return te(B(42-n,t+6.5,e===4?3:4.4,2.8,"#ef6a6a",'opacity=".42"'))+Kt(e,t,n)+qt(e,t)}function Vt(e,t){switch(e){case 2:return V("M51 44C55 55 70 59 69 72C68 84 60 88 50 88C40 88 32 84 31 72C30 62 45 57 51 44Z","#ffd98a");case 3:return V("M29 58Q31 47 40 40","none",'stroke="#fff" stroke-width="4" opacity=".6"');case 4:return B(50,55,21.5,21.5,"#fff2cf");case 5:return B(70,79,5,3.6,t.dark,'opacity=".45"')+B(29,78,3.4,2.6,t.dark,'opacity=".45"')+V("M19 50C18 26 38 13 57 16C76 18 91 30 92 47C85 42 80 41 79 44C66 36 36 37 19 50Z","#4f74b8")+B(91,51,5.5,5.5,"#fbe3a0");default:return""}}function ze(e){let t=Qt[e],n=Zt[e],o=te(B(38,91,8,4,t.dark)),r=e===1?te(V("M50 30Q31 3 10 13Q17 36 50 30Z",t.dark))+le("M50 36V27",3.4,t.dark):"",s=`<g clip-path="url(#b)">${B(50,103,50,25,t.dark,'opacity=".55"')}${B(34,24,30,18,t.light,'opacity=".55"')}</g>`;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="b"><path d="${n}"/></clipPath></defs><g stroke-linejoin="round" stroke-linecap="round">${o}${r}${V(n,t.main)}${s}${Vt(e,t)}${Ut(e)}</g></svg>`}var oe=["spirits","animals","garden"],Ie=[{main:"#f4c93c",light:"#fdf0b8",line:"#8a6410"},{main:"#58a85c",light:"#d3ecc4",line:"#24592c"},{main:"#ea8436",light:"#fdeedd",line:"#8a4010"},{main:"#4d8fd0",light:"#f4f9fd",line:"#1f4c7c"},{main:"#f196b6",light:"#fde3ec",line:"#99405f"},{main:"#8a69bd",light:"#e6dbf5",line:"#482d73"},{main:"#fcfaf3",light:"#ffffff",line:"#4a4a48"}],W="#2c2a28",w=(e,t,n,o,r,s="")=>`<ellipse cx="${e}" cy="${t}" rx="${n}" ry="${o}" fill="${r}" ${s}/>`,x=(e,t,n="")=>`<path d="${e}" fill="${t}" ${n}/>`,C='stroke="none"',E=e=>`${e}<g transform="matrix(-1 0 0 1 100 0)">${e}</g>`;function ce(e,t,n=4.4){return E(w(50-t,e,n,n*1.12,W,C)+w(50-t+1.4,e-1.8,n*.34,n*.34,"#fff",C))}var ne=(e,t)=>E(w(50-t,e,4.6,3,"#f0736a",`${C} opacity="0.45"`)),ue=(e,t=5)=>`<path d="M${50-t} ${e}Q50 ${e+t} ${50+t} ${e}" fill="none" stroke="${W}" stroke-width="2.4"/>`,Pe=e=>x(`M44 ${e}Q50 ${e-4} 56 ${e}Q53 ${e+7} 50 ${e+7.5}Q47 ${e+7} 44 ${e}Z`,"#f0932b"),Je=(e,t)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="${e}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${t}</g></svg>`;function Wt(e,t,n){let o=r=>n+r;switch(e){case 0:return x(`M50 ${o(6)}Q36 ${o(-4)} 39 ${o(-12)}Q46 ${o(-10)} 47 ${o(-5)}Q46 ${o(-15)} 50 ${o(-18)}Q54 ${o(-15)} 53 ${o(-5)}Q54 ${o(-10)} 61 ${o(-12)}Q64 ${o(-4)} 50 ${o(6)}Z`,t.main);case 1:return E(w(31,o(5),12,12,t.main));case 2:return E(x(`M20 ${o(24)}Q16 ${o(-4)} 22 ${o(-14)}Q36 ${o(-8)} 44 ${o(6)}Z`,t.main)+x(`M25 ${o(10)}Q23 ${o(-2)} 25 ${o(-6)}Q32 ${o(-2)} 36 ${o(5)}Z`,"#5b3320",C));case 3:return x(`M50 ${o(6)}Q40 ${o(-2)} 43 ${o(-11)}Q49 ${o(-9)} 50 ${o(-3)}Q53 ${o(-11)} 59 ${o(-10)}Q59 ${o(-1)} 50 ${o(6)}Z`,t.main);case 4:return E(w(36,o(-1),8.5,18.5,t.main)+w(36,o(-1),4,12,t.light,C));case 5:return E(x(`M19 ${o(22)}Q14 ${o(2)} 17 ${o(-9)}Q32 ${o(-5)} 43 ${o(4)}Z`,t.main));default:return E(w(26,o(6),11,11,"#3b3a3a"))}}function zt(e,t,n){switch(e){case 0:return ne(n+9,23)+ce(n,14)+Pe(n+6);case 1:return E(w(31,n-21,7.5,7.5,"#fff",C)+w(31,n-20,4.2,4.8,W,C)+w(32.4,n-22,1.4,1.4,"#fff",C))+ne(n+6,24)+ue(n+3,13);case 2:return E(x(`M50 ${n-1}Q38 ${n-3} 24 ${n+5}Q28 ${n+19} 50 ${n+20}Z`,t.light,C))+ce(n,15)+w(50,n+7,4,2.9,W,C)+ue(n+11.5,4.5);case 3:return E(w(39,n+4,14,15,t.light,C))+ne(n+10,21)+ce(n+1,12)+Pe(n+7);case 4:return ne(n+9,22)+ce(n,14)+w(50,n+6,3,2.2,"#b4405f",C)+ue(n+9.5,4.5);case 5:return E(w(37,n+1,12.5,12.5,"#fffdf4")+w(38,n+1,5.6,6.2,W,C)+w(39.8,n-1.4,1.8,1.8,"#fff",C))+Pe(n+9);default:return E(`<ellipse cx="36" cy="${n+1}" rx="8" ry="10" fill="#3b3a3a" stroke="none" transform="rotate(24 36 ${n+1})"/>`+w(37.4,n,3.4,3.8,"#fff",C)+w(38,n+.4,2,2.4,W,C))+ne(n+12,23)+w(50,n+8,3.6,2.6,W,C)+ue(n+11.5,4.5)}}function Jt(e){let t=Ie[e];return Je(t.line,Wt(e,t,22)+x("M50 22C75 22 90 38 90 59C90 80 74 94 50 94C26 94 10 80 10 59C10 38 25 22 50 22Z",t.main)+`<g transform="translate(50 56) scale(1.22) translate(-50 -56)">${zt(e,t,e===1?54:51)}</g>`)}var Yt="#69a84f";function Xt(e){let t=Ie[e],n=s=>x(s,Yt),o=x("M47 24Q46 14 50 8L55 10Q53 16 54 24Z","#8a6a42"),r=[x("M50 14Q56 15 57 21C76 26 84 40 84 56C84 74 72 89 50 89C28 89 16 74 16 56C16 40 24 26 43 21Q44 15 50 14Z",t.main)+n("M52 15Q62 3 76 9Q70 21 52 15Z"),o+n("M54 14Q64 4 76 10Q70 22 54 14Z")+x("M50 20C65 20 67 33 70 43C74 53 83 58 83 70C83 83 69 89 50 89C31 89 17 83 17 70C17 58 26 53 30 43C33 33 35 20 50 20Z",t.main),o+E(w(30,58,18,30,t.main))+w(50,58,21,31,t.main),x("M50 22C74 22 85 38 85 56C85 76 71 89 50 89C29 89 15 76 15 56C15 38 26 22 50 22Z",t.main)+x("M50 30L39 31L36 20L44 21L50 12L56 21L64 20L61 31Z","#2f6399"),n("M50 20Q34 4 18 13Q28 27 50 20Z")+n("M50 20Q66 4 82 13Q72 27 50 20Z")+x("M50 25C62 15 86 26 86 52C86 74 68 86 50 89C32 86 14 74 14 52C14 26 38 15 50 25Z",t.main)+'<path d="M50 25Q55 31 52 38" fill="none"/>',x("M50 18C70 18 78 38 80 58C82 78 69 89 50 89C31 89 18 78 20 58C22 38 30 18 50 18Z",t.main)+n("M50 34L41 28L28 34Q28 20 46 16L47 7L54 7L54 16Q72 20 72 34L59 28Z"),x("M46 8L54 8Q53 24 64 32C80 42 86 52 85 65C84 81 70 89 50 89C30 89 16 81 15 65C14 52 20 42 36 32Q47 24 46 8Z",t.main)+E('<path d="M42 34Q26 46 28 58" fill="none" opacity="0.4"/>')];return Je(t.line,E(w(37,89.5,9,4.5,t.line))+r[e]+ne(69,21)+ce(60,13)+ue(67))}var en={spirits:ze,animals:Jt,garden:Xt},tn=e=>`data:image/svg+xml,${encodeURIComponent(e)}`,Re=Object.fromEntries(oe.map(e=>[e,Ie.map((t,n)=>tn(en[e](n)))]));var A=L.boardSize,Ye=A*A,Xe=(e,t)=>Math.floor(t()*e),et=(e,t,n)=>Array.from({length:e},()=>Xe(K[t].kindCount,n)),tt=(e,t)=>et(K[e].piecesPerTurn,e,t),nn=e=>e.flatMap((t,n)=>t===null?[n]:[]);function nt(e,t,n){let o=nn(e);return t.slice(0,o.length).map(r=>{let[s]=o.splice(Xe(o.length,n),1);return{cell:s,kind:r}})}function on(e){let t=L.linePoints,n=e-L.minLine,o=Math.max(0,n-(t.length-1));return t[n-o]+L.extraPoints*o}function ot(e,t=H){for(;;){let n=Array(Ye).fill(null);for(let{cell:o,kind:r}of nt(n,et(L.initialPieces,t,e),e))n[o]=r;if(rt(n).size===0)return{level:t,board:n,next:tt(t,e),score:0,moves:0,over:!1}}}function rn(e){let t=Math.floor(e/A),n=e%A,o=[];return t>0&&o.push(e-A),t<A-1&&o.push(e+A),n>0&&o.push(e-1),n<A-1&&o.push(e+1),o}function sn(e,t,n){if(t===n||e[n]!==null)return null;let o=new Map([[t,t]]),r=[t];for(let s of r){if(s===n){let a=[n];for(;a[0]!==t;)a.unshift(o.get(a[0]));return a}for(let a of rn(s))e[a]===null&&!o.has(a)&&(o.set(a,s),r.push(a))}return null}function rt(e){let t=new Set,n=[[0,1],[1,0],[1,1],[1,-1]],o=(r,s)=>r>=0&&r<A&&s>=0&&s<A;for(let r=0;r<Ye;r++){let s=e[r];if(s==null)continue;let a=Math.floor(r/A),i=r%A;for(let[m,f]of n){let p=[],d=a,v=i;for(;o(d,v)&&e[d*A+v]===s;)p.push(d*A+v),d+=m,v+=f;p.length>=L.minLine&&p.forEach($=>t.add($))}}return t}function st(e,t,n,o){let r=e.board[t];if(e.over||r===null||r===void 0)return null;let s=sn(e.board,t,n);if(!s)return null;let a=[...e.board],i=[{type:"move",path:s,kind:r}],{next:m,score:f}=e;a[t]=null,a[n]=r;let p=()=>{let $=[...rt(a)];if($.length===0)return!1;let O=on($.length);return $.forEach(c=>{a[c]=null}),f+=O,i.push({type:"clear",cells:$,points:O}),!0},d=()=>{let $=nt(a,m,o);$.forEach(O=>{a[O.cell]=O.kind}),m=tt(e.level,o),i.push({type:"spawn",pieces:$})};p()||(d(),p()),a.every($=>$===null)&&d();let v=a.every($=>$!==null);return v&&i.push({type:"over"}),{state:{level:e.level,board:a,next:m,score:f,moves:e.moves+1,over:v},events:i}}var at=[[41,57,60,64],[38,57,60,65],[46,58,62,65],[36,55,60,65],[41,57,60,67],[43,58,62,65],[46,57,62,65],[36,55,58,64]],it=[65,67,69,72,74,77,79,81],an=e=>440*2**((e-69)/12);function De(e,t,n,o,{attack:r,length:s,level:a}){let i=e.createOscillator(),m=e.createGain();i.frequency.value=an(n),m.gain.setValueAtTime(0,o),m.gain.linearRampToValueAtTime(a,o+r),m.gain.setTargetAtTime(0,o+r,s/4),i.connect(m).connect(t),i.start(o),i.stop(o+r+s*1.6)}function ln(e,t){let n=e.createBiquadFilter();n.type="lowpass",n.frequency.value=2200;let o=e.createDelay(1);o.delayTime.value=.45;let r=e.createGain();return r.gain.value=.36,n.connect(t),n.connect(o).connect(r).connect(o),r.connect(t),n}function cn(e,t,n,o,r,s){if(at[o%at.length].forEach((i,m)=>{De(e,t,i,n+m*.09,{attack:1.5,length:4.6,level:m===0?.13:.06})}),o%4===3)return r;let a=4.8/4;for(let i=0;i<4;i++){if(s()>.6)continue;let m=Math.floor(s()*5)-2;r=Math.min(it.length-1,Math.max(0,r+m));let f=n+i*a+s()*.05,p=it[r];De(e,t,p,f,{attack:.02,length:2.6,level:.11}),De(e,t,p+12,f,{attack:.01,length:1.1,level:.025})}return r}var we=class{context=null;master=null;room=null;nextBar=0;bar=0;position=3;wanted;constructor(t){this.wanted=t,document.addEventListener("visibilitychange",()=>this.update()),window.setInterval(()=>this.fill(),1e3)}setPlaying(t){this.wanted=t,this.update()}wake(){if(this.wanted){if(!this.context){try{this.context=new AudioContext}catch{return}this.master=this.context.createGain(),this.master.gain.value=0,this.master.connect(this.context.destination),this.room=ln(this.context,this.master),this.nextBar=this.context.currentTime+.1}this.context.state!=="running"?this.update():this.master.gain.value===0&&this.update()}}update(){let{context:t,master:n}=this;if(!t||!n)return;let o=this.wanted&&!document.hidden,r=t.currentTime;n.gain.cancelScheduledValues(r),n.gain.setTargetAtTime(o?.9:0,r,o?.8:.12),o?t.resume().then(()=>this.fill(),()=>{}):window.setTimeout(()=>{(!this.wanted||document.hidden)&&t.suspend()},600)}fill(){let{context:t,room:n}=this;if(!(!t||!n||t.state!=="running"))for(this.nextBar=Math.max(this.nextBar,t.currentTime+.05);this.nextBar<t.currentTime+3;)this.position=cn(t,n,this.nextBar,this.bar++,this.position,Math.random),this.nextBar+=4.8}};var lt=["player","level","pictures","language","music"],z="five-friends/",un="pokemon-lines/",dn=20,dt=5;function Be(e){let t=e.trim(),n=[...t].length;return n>=1&&n<=dn?t:null}function mt(){let e=crypto.getRandomValues(new Uint8Array(16));e[6]=e[6]&15|64,e[8]=e[8]&63|128;let t=Array.from(e,n=>n.toString(16).padStart(2,"0")).join("");return[t.slice(0,8),t.slice(8,12),t.slice(12,16),t.slice(16,20),t.slice(20)].join("-")}var re=e=>typeof e=="object"&&e!==null,Ne=e=>Number.isSafeInteger(e)&&e>=0;function mn(e){if(!re(e))return null;let{id:t,name:n,score:o,finishedAt:r}=e;return typeof t!="string"||typeof n!="string"||!Ne(o)||typeof r!="string"||Number.isNaN(Date.parse(r))?null:e.level===void 0?{id:t,name:n,level:H,score:o*dt,finishedAt:r}:ie(e.level)?{id:t,name:n,level:e.level,score:o,finishedAt:r}:null}var ft=e=>Array.isArray(e)?e.map(mn).filter(t=>t!==null):[],Ge=e=>ft(e).filter(t=>t.name===""||Be(t.name)===t.name);function ct(e){if(!re(e)||typeof e.id!="string"||!re(e.state))return null;let{board:t,next:n,score:o,moves:r,over:s}=e.state,a=e.state.level===void 0,i=a?H:e.state.level;if(!ie(i))return null;let{kindCount:m,piecesPerTurn:f}=K[i],p=v=>Number.isInteger(v)&&v>=0&&v<m;return Array.isArray(t)&&t.length===L.boardSize**2&&t.every(v=>v===null||p(v))&&Array.isArray(n)&&n.length===f&&n.every(p)&&Ne(o)&&Ne(r)&&typeof s=="boolean"?{id:e.id,state:{level:i,board:t,next:n,score:a?o*dt:o,moves:r,over:s}}:null}function fn(){let e=new Map;return{getItem:t=>e.get(t)??null,setItem:(t,n)=>{e.set(t,n)},removeItem:t=>{e.delete(t)}}}function pn(e){try{return e.setItem(`${z}test`,"1"),e.removeItem(`${z}test`),!0}catch{return!1}}var gn=(e,t)=>t.score-e.score||Date.parse(e.finishedAt)-Date.parse(t.finishedAt),ut=(e,t)=>Date.parse(t.finishedAt)-Date.parse(e.finishedAt);function pt(e,t=()=>{}){let n=e!==null&&pn(e),o=n?e:fn(),r=c=>{try{return JSON.parse(o.getItem(z+c)??"null")}catch{return null}},s=(c,u)=>{try{o.setItem(z+c,JSON.stringify(u))}catch(h){console.error("Could not save",c,h)}c!=="setting/playtime"&&t()},a=()=>ft(r("scores")),i=c=>a().filter(u=>u.level===c).sort(gn),m=c=>`current/${c}`,f=c=>{let u=v("player");return r(`unfinished/${c}/${u}`)??(c===H?r(`game/${u}`):null)},p=c=>{let u=ct(r(m(c))??f(c));return u?.state.level===c?u:null},d=c=>s(m(c.state.level),c),v=c=>{let u=r(`setting/${c}`);return typeof u=="string"?u:null},$=(c,u)=>s(`setting/${c}`,u);if(o.getItem(`${z}scores`)===null&&o.getItem(`${z}players`)===null){let c=u=>{let h=o.getItem(un+u);h!==null&&o.setItem(z+u,h)};["scores","players","setting/player"].forEach(c),c(`game/${v("player")}`)}let O=c=>{let u=new Map(a().map(D=>[D.id,D])),h=!1;for(let D of c){let N=u.get(D.id);N&&(D.name===""||D.name===N.name)||(u.set(D.id,N?{...N,name:D.name}:D),h=!0)}return h&&s("scores",[...u.values()]),h};return{persistent:n,all:a,merge:O,addScore(c){let u=a();u.some(h=>h.id===c.id)||s("scores",[...u,c])},top:(c,u)=>i(c).slice(0,u),setName:(c,u)=>s("scores",a().map(h=>h.id===c?{...h,name:u}:h)),recent:(c,u)=>a().filter(h=>h.level===c).sort(ut).slice(0,u),best:c=>i(c)[0]?.score??0,rank(c){let u=a().find(h=>h.id===c);return u?i(u.level).findIndex(h=>h.id===c)+1:null},names:()=>[...new Set(a().sort(ut).map(c=>c.name).filter(Boolean))],saveGame:d,loadGame:p,getSetting:v,setSetting:$,exportBackup(){let c={app:"five-friends",version:1,savedAt:new Date().toISOString(),scores:a(),games:ee.flatMap(u=>{let h=p(u);return h?[{game:h}]:[]}),settings:Object.fromEntries(lt.flatMap(u=>{let h=v(u);return h===null?[]:[[u,h]]}))};return JSON.stringify(c,null,1)},importBackup(c){let u;try{u=JSON.parse(c)}catch{return null}if(!re(u)||u.app!=="five-friends"||u.version!==1)return null;let h=a().length;O(Ge(u.scores));let D=a().length-h;for(let N of Array.isArray(u.games)?u.games:[]){let j=re(N)?ct(N.game):null;if(!j)continue;let ae=p(j.state.level),Rt=ae!==null&&!ae.state.over&&ae.state.moves>0,Dt=ae?.id===j.id&&j.state.moves>ae.state.moves;(!Rt||Dt)&&d(j)}if(re(u.settings))for(let N of lt){let j=u.settings[N];typeof j=="string"&&v(N)===null&&$(N,j)}return D}}}var hn=`https://api.github.com/repos/${ve.repository}/contents/${ve.file}`,vn=15e3,bn=6,Se=class extends Error{},gt=e=>/^github_pat_\w{20,240}$/.test(e);function wn(e){let t="";for(let n of new TextEncoder().encode(e))t+=String.fromCharCode(n);return btoa(t)}var Sn=e=>new TextDecoder().decode(Uint8Array.from(atob(e.replace(/\s/g,"")),t=>t.charCodeAt(0)));function yn(e){let t=new Map,n=e.filter(s=>s.name!==""),o=(s,a)=>s.id<a.id?-1:1,r=s=>Date.parse(s.finishedAt);for(let s of new Set(n.map(a=>a.level))){let a=n.filter(f=>f.level===s),i=[...a].sort((f,p)=>p.score-f.score||r(f)-r(p)||o(f,p)),m=[...a].sort((f,p)=>r(p)-r(f)||o(f,p));for(let f of[i,m])for(let p of f.slice(0,ve.keepPerLevel))t.set(p.id,p)}return[...t.values()].sort((s,a)=>r(s)-r(a)||o(s,a))}var ht=e=>e.length===0?`[]
-`:`[
-${e.map(t=>JSON.stringify(t)).join(`,
-`)}
-]
-`,ye=class{#e;#t;#n=null;#o=!1;#r;#s;constructor(t,n,o){this.#e=gt(t)?t:"",this.#t=this.#e?"offline":"off",this.#r=n,this.#s=o}get status(){return this.#t}async connect(t){if(!gt(t))return"refused";this.#e=t,await this.sync();let n=this.#t;return n==="refused"&&this.disconnect(),n}disconnect(){this.#e="",this.#i("off")}sync(){return this.#e?this.#n?(this.#o=!0,this.#n):(this.#n=this.#a().finally(()=>{this.#n=null}),this.#n):Promise.resolve()}async#a(){do{this.#o=!1;let t=this.#e;if(!t)return;this.#i("busy");let n="on";try{await this.#c(t)}catch(o){n=o instanceof Se?"refused":"offline",console.warn("Scores not shared",o)}this.#e===t&&this.#i(n)}while(this.#o)}async#c(t){for(let n=1;;n++){let{sha:o,records:r}=await this.#u(t);this.#r.merge(r)&&this.#s();let s=ht(yn(this.#r.all()));if(s===ht(r))return;let a=await this.#l(t,{method:"PUT",body:JSON.stringify({message:"Update scores",content:wn(s),sha:o})});if(a.ok)return;if(a.status!==409||n===bn)throw new Error(`GitHub answered ${a.status}`);await new Promise(i=>{setTimeout(i,200+Math.random()*400*n)})}}async#u(t){let n=await this.#l(t,{});if(!n.ok)throw new Error(`GitHub answered ${n.status}`);let o=await n.json(),r=JSON.parse(Sn(o.content));if(!Array.isArray(r))throw new Error("The shared file is damaged");return{sha:o.sha,records:Ge(r)}}async#l(t,n){let o=new AbortController,r=setTimeout(()=>o.abort(),vn);try{let s=await fetch(hn,{...n,cache:"no-store",signal:o.signal,headers:{Authorization:`Bearer ${t}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}}),a=s.headers.get("x-ratelimit-remaining")==="0"||s.headers.has("retry-after");if([401,403,404].includes(s.status)&&!a)throw new Se(`GitHub answered ${s.status}`);return s}finally{clearTimeout(r)}}#i(t){t!==this.#t&&(this.#t=t,this.#s())}};var $n={title:"Five Friends",restart:"Restart",next:"Next",score:"Score",best:"Best",leaderboard:"Leaderboard",language:"中文",board:"Game board",noPath:"The way there is blocked",restartTitle:"Start a new game?",restartText:"This game will end. Its score will be saved.",restartConfirm:"New game",cancel:"Keep playing",gameOver:"Game over",newBest:"New personal best!",rank:e=>`Number ${e} on the leaderboard`,playAgain:"Play again",top10:"Top 10",recent:"Recent",player:"Name",date:"Date",noScores:"No finished games yet",close:"Close",start:"Start",nameTitle:e=>`Number ${e} on the leaderboard!`,nameHint:"Your name",nameSave:"Save",nameSkip:"Skip",notSaved:"This browser is blocking storage, so scores will be lost when you close the page.",emptyCell:(e,t)=>`Row ${e}, column ${t}, empty`,pieceCell:(e,t,n)=>`Row ${e}, column ${t}, ${n}`,settings:"Settings",music:e=>e?"Music on":"Music off",pictures:"Pictures",sets:{spirits:"Spirits",animals:"Animals",garden:"Fruit and vegetables"},breakTitle:"Time for a rest",breakText:e=>`You have played for ${e} minutes. Stand up, stretch, and look at something far away.`,breakDone:"Rest finished. Enjoy your game!",breakSkip:"Continue now",breakContinue:"Continue",level:"Difficulty",levels:{easy:"Easy",normal:"Normal",classic:"Classic",hard:"Hard"},levelDetail:(e,t)=>`${e} kinds · ${t} new each turn`,sharing:"Shared leaderboard",shareHint:"Enter the family share code once to see everyone’s scores.",shareCode:"Share code",shareConnect:"Join",shareStop:"Stop sharing",shareWrong:"That share code did not work.",shared:{busy:"Updating shared scores…",on:"Shared with everyone",offline:"Could not connect. Scores are safe here and will be shared later.",refused:"The share code no longer works. Please enter a new one."},saving:"Backup",backup:"Save a backup",restore:"Load a backup",restored:e=>`Backup loaded. Scores added: ${e}.`,notBackup:"That file is not a Five Friends backup.",autosave:"Save automatically",autosaveOff:"Choose a new file once, and the game keeps it up to date.",autosaveOn:e=>`Saving automatically to “${e}”.`,autosaveAsk:e=>`The browser needs your permission to keep saving to “${e}”.`,autosaveFailed:e=>`Could not save to “${e}”. Scores are still kept in this browser.`,autosaveUnsupported:"This browser cannot save to a file automatically. Use “Save a backup” instead.",autosaveError:"The browser did not allow that file.",allow:"Allow",tryAgain:"Try again",stopSaving:"Turn off",notNow:"Not now",kinds:{spirits:["star","sprout","ember","raindrop","blossom","moon","cloud"],animals:["chick","frog","fox","penguin","rabbit","owl","panda"],garden:["lemon","pear","pumpkin","blueberry","peach","aubergine","garlic"]}},kn={title:"五个好朋友",restart:"重新开始",next:"下一批",score:"得分",best:"最高",leaderboard:"排行榜",language:"English",board:"棋盘",noPath:"路被挡住了，走不过去",restartTitle:"开始新的一局？",restartText:"这一局会结束，得分会保存下来。",restartConfirm:"新的一局",cancel:"继续玩",gameOver:"游戏结束",newBest:"打破个人纪录！",rank:e=>`排行榜第 ${e} 名`,playAgain:"再玩一局",top10:"前十名",recent:"最近",player:"名字",date:"日期",noScores:"还没有完成的游戏",close:"关闭",start:"开始",nameTitle:e=>`上榜了！第 ${e} 名`,nameHint:"您的名字",nameSave:"保存",nameSkip:"跳过",notSaved:"浏览器禁止了存储，关闭页面后得分会丢失。",emptyCell:(e,t)=>`第 ${e} 行第 ${t} 列，空`,pieceCell:(e,t,n)=>`第 ${e} 行第 ${t} 列，${n}`,settings:"设置",music:e=>e?"音乐：开":"音乐：关",pictures:"图案",sets:{spirits:"精灵",animals:"动物",garden:"蔬菜水果"},breakTitle:"休息一下吧",breakText:e=>`已经玩了 ${e} 分钟。站起来活动一下，看看远处，让眼睛放松放松。`,breakDone:"休息好了，继续玩吧！",breakSkip:"现在继续",breakContinue:"继续玩",level:"难度",levels:{easy:"轻松",normal:"普通",classic:"经典",hard:"挑战"},levelDetail:(e,t)=>`${e} 种图案 · 每次新增 ${t} 个`,sharing:"共享排行榜",shareHint:"输入一次家人的共享码，就能看到大家的得分。",shareCode:"共享码",shareConnect:"加入",shareStop:"停止共享",shareWrong:"这个共享码不能用，请检查一下。",shared:{busy:"正在更新大家的得分…",on:"已和大家共享",offline:"暂时连不上网络。得分已存在这里，以后会自动共享。",refused:"共享码失效了，请输入新的共享码。"},saving:"备份",backup:"保存备份",restore:"读取备份",restored:e=>`备份已读取，新增 ${e} 条得分记录。`,notBackup:"这个文件不是“五个好朋友”的备份。",autosave:"自动保存",autosaveOff:"选一次新文件，以后游戏会自动更新它。",autosaveOn:e=>`正在自动保存到“${e}”。`,autosaveAsk:e=>`浏览器需要您同意，才能继续保存到“${e}”。`,autosaveFailed:e=>`没能保存到“${e}”。得分仍保存在这个浏览器里。`,autosaveUnsupported:"这个浏览器不能自动保存到文件，请用“保存备份”。",autosaveError:"浏览器不允许使用这个文件。",allow:"同意",tryAgain:"再试一次",stopSaving:"关闭自动保存",notNow:"以后再说",kinds:{spirits:["星星","小芽","火苗","雨滴","花朵","月亮","云朵"],animals:["小鸡","青蛙","狐狸","企鹅","兔子","猫头鹰","熊猫"],garden:["柠檬","梨","南瓜","蓝莓","桃子","茄子","大蒜"]}},vt={en:$n,zh:kn};var Q=L.boardSize,xe=10;function k(e){let t=document.getElementById(e);if(!t)throw new Error(`Missing element: ${e}`);return t}function l(e,t="",n=""){let o=document.createElement(e);return t&&(o.className=t),n&&(o.textContent=n),o}function S(e,t,n){let o=l("button",t,e);return o.type="button",o.addEventListener("click",n),o}var $e=e=>new Promise(t=>{setTimeout(t,e)});function Cn(){try{return window.localStorage}catch{return null}}var g=pt(Cn(),()=>R.changed()),R=new he(()=>g.exportBackup(),()=>Lt(y().autosaveFailed(R.fileName))),P=new ye(g.getSetting("share-code")??"",g,Pn),xn=window.matchMedia("(prefers-reduced-motion: reduce)"),ge=k("board"),T=k("dialog"),Oe=k("message"),J="zh",de=oe[0],I=H,F=!0,ke="";function St(){J=g.getSetting("language")==="en"?"en":"zh";let e=g.getSetting("pictures");de=e==="faces"?"animals":oe.find(n=>n===e)??oe[0];let t=g.getSetting("level");I=ie(t)?t:H,F=g.getSetting("music")!=="off",ke=g.getSetting("player")??""}St();var me=g.getSetting("level")===null,fe=new we(F),yt=()=>({id:mt(),state:ot(Math.random,I)}),b=yt(),U=[...b.state.board],Le=0,q=null,_=!1,bt=0,$t=!0,Te=null,y=()=>vt[J],kt=e=>y().kinds[de][e];function _e(e){let t=l("span","piece"),n=l("img");return n.src=Re[de][e],n.alt="",n.draggable=!1,t.append(n),t}var M=Array.from({length:Q*Q},(e,t)=>{let n=S("","cell",()=>{Mn(t)});return n.tabIndex=t===0?0:-1,ge.append(n),n});function pe(e){let t=U[e]??null,n=Math.floor(e/Q)+1,o=e%Q+1,r=M[e];r.replaceChildren(...t===null?[]:[_e(t)]),r.setAttribute("aria-label",t===null?y().emptyCell(n,o):y().pieceCell(n,o,kt(t)))}function Qe(){M.forEach((e,t)=>{e.classList.toggle("selected",t===q),e.setAttribute("aria-pressed",String(t===q))})}function Ze(){k("score").textContent=String(Le),k("best").textContent=String(Math.max(g.best(I),Le))}function Ct(){let e=k("next");e.replaceChildren(...b.state.next.map(_e)),e.setAttribute("role","img"),e.setAttribute("aria-label",b.state.next.map(kt).join(", "))}function xt(){let e=y();document.documentElement.lang=J==="zh"?"zh-CN":"en",document.title=e.title,ge.setAttribute("aria-label",e.board),k("restart").textContent=e.restart,k("next-label").textContent=`${e.levels[I]} · ${e.next}`,k("score-label").textContent=e.score,k("best-label").textContent=e.best,k("settings").textContent=e.settings,k("music").textContent=e.music(F),k("music").setAttribute("aria-pressed",String(F)),k("leaderboard").textContent=e.leaderboard}function je(){xt(),U.forEach((e,t)=>pe(t)),Qe(),Ze(),Ct()}function Lt(e){Oe.textContent=e,Oe.classList.add("visible"),clearTimeout(bt),bt=window.setTimeout(()=>Oe.classList.remove("visible"),1800)}async function Ln(e,t){let n=e[0],o=e[e.length-1];if(U[n]=null,pe(n),!xn.matches){let r=_e(t);r.classList.add("moving");let s=M[n];r.style.width=`${s.offsetWidth*.92}px`,r.style.height=`${s.offsetHeight*.92}px`,ge.append(r);let a=Math.min(60*(e.length-1),480);r.animate(e.map(i=>{let m=M[i],f=m.offsetLeft+m.offsetWidth*.04,p=m.offsetTop+m.offsetHeight*.04;return{left:"0",top:"0",transform:`translate(${f}px, ${p}px)`}}),{duration:a,fill:"both"}),await $e(a),r.remove()}U[o]=t,pe(o)}async function En(e){switch(e.type){case"move":return Ln(e.path,e.kind);case"spawn":for(let{cell:t,kind:n}of e.pieces)U[t]=n,pe(t),M[t].firstElementChild?.classList.add("arriving");return Ct(),$e(260);case"clear":{for(let t of e.cells)M[t].firstElementChild?.classList.add("clearing");Tn(e.cells,e.points),Le+=e.points,Ze(),await $e(430);for(let t of e.cells)U[t]=null,pe(t);return}case"over":return $e(500)}}function Tn(e,t){let n=r=>r.reduce((s,a)=>s+a,0)/r.length,o=l("span","points",`+${t}`);o.style.left=`${n(e.map(r=>M[r].offsetLeft+M[r].offsetWidth/2))}px`,o.style.top=`${n(e.map(r=>M[r].offsetTop+M[r].offsetHeight/2))}px`,ge.append(o),setTimeout(()=>o.remove(),900)}async function Mn(e){if(_)return;if(b.state.over){wt();return}if(U[e]!==null){q=q===e?null:e,Qe();return}if(q===null)return;let t=q,n=st(b.state,t,e,Math.random);if(!n){Lt(y().noPath);let r=M[t];r.classList.remove("blocked"),r.offsetWidth,r.classList.add("blocked"),setTimeout(()=>r.classList.remove("blocked"),350);return}_=!0,q=null,Qe();let o=g.best(I);b={id:b.id,state:n.state},g.saveGame(b),b.state.over&&Et();try{for(let r of n.events)await En(r)}finally{_=!1}b.state.over&&wt(b.state.score>o)}function Et(){b.state.score!==0&&g.addScore({id:b.id,name:"",level:b.state.level,score:b.state.score,finishedAt:new Date().toISOString()})}function Tt(e){b=e,U=[...b.state.board],Le=b.state.score,q=null,g.saveGame(b),je()}var Ee=()=>Tt(yt());function An(){if(_)return;if(b.state.over||b.state.moves===0){Ee();return}let e=y();X([l("h2","",e.restartTitle),l("p","",e.restartText),Y(S(e.cancel,"button quiet",Z),S(e.restartConfirm,"button",()=>{Et();let{id:t}=b;Z(),Ee(),At(t,Z)}))])}function Y(...e){let t=l("div","actions");return t.append(...e),t}function X(e,t=!0){$t=t,Te=null,T.replaceChildren(...e);let n=e.find(o=>o.tagName==="H2");n&&(n.id="dialog-title",T.setAttribute("aria-labelledby",n.id)),T.open||T.showModal()}var Z=()=>T.close();T.addEventListener("close",()=>{me&&(me=!1,g.setSetting("level",I))});T.addEventListener("cancel",e=>{$t||e.preventDefault()});function Fe(e,t){let n=y();if(e.length===0)return l("p","",n.noScores);let o=new Intl.DateTimeFormat(J==="zh"?"zh-CN":"en",{year:"numeric",month:"short",day:"numeric"}),r=l("table"),s=r.createTHead().insertRow(),a=(f,p="")=>{let d=l("th",p,f);d.scope="col",s.append(d)};t&&a("#"),a(n.player),a(n.score,"number"),a(n.date,"number");let i=r.createTBody();e.forEach((f,p)=>{let d=i.insertRow();f.id===b.id&&(d.className="current"),t&&d.append(l("td","",String(p+1))),d.append(l("td","name",f.name||"—"),l("td","number",String(f.score)),l("td","number",o.format(new Date(f.finishedAt))))});let m=l("div","table-wrap");return m.append(r),m}function He(e,t,n,o){let r=l("div","tabs");return r.append(...e.map(s=>{let a=S(n(s),"button quiet",()=>o(s));return a.setAttribute("aria-pressed",String(s===t)),a})),r}function Ce(e="top",t=I){if(_)return;let n=y(),o={top:n.top10,recent:n.recent};X([l("h2","",n.leaderboard),He(ee,t,r=>n.levels[r],r=>Ce(e,r)),He(["top","recent"],e,r=>o[r],r=>Ce(r,t)),e==="top"?Fe(g.top(t,xe),!0):Fe(g.recent(t,50),!1),Mt(),Y(S(n.close,"button",Z))]),Te=()=>Ce(e,t)}function Mt(){let{status:e}=P;return l("p","detail",e==="off"?"":y().shared[e])}function Pn(){_||Ze(),T.open&&Te?.()}function wt(e=!1){At(b.id,()=>In(e))}function At(e,t){let n=g.rank(e),o=n!==null&&n<=xe?g.top(I,xe).find(d=>d.id===e):void 0;if(!o||o.name){t();return}let r=y(),s=d=>{ke=d,g.setSetting("player",d),g.setName(e,d),P.sync(),t()},a=l("form","name-form"),i=l("input");i.value=ke,i.placeholder=r.nameHint,i.setAttribute("aria-label",r.nameHint),i.maxLength=20,i.autocomplete="off";let m=l("button","button",r.nameSave);m.type="submit",a.append(i,m),a.addEventListener("submit",d=>{d.preventDefault();let v=Be(i.value);v?s(v):i.focus()});let f=l("div","names");f.append(...g.names().filter(d=>d!==ke).slice(0,5).map(d=>S(d,"button quiet",()=>s(d))));let p=[l("h2","",r.nameTitle(n)),l("p","final",String(o.score)),f,a];g.persistent||p.push(l("p","warning",r.notSaved)),p.push(Y(S(r.nameSkip,"button quiet",t))),X(p)}function In(e=!1){let t=y(),n=g.rank(b.id),o=[l("h2","",`${t.gameOver} · ${t.levels[I]}`),l("p","final",String(b.state.score))],r=[e?t.newBest:"",n===null?"":t.rank(n)].filter(Boolean);r.length>0&&o.push(l("p","",r.join(" · "))),o.push(Fe(g.top(I,xe),!0),Y(S(t.playAgain,"button",()=>{Z(),Ee()}))),X(o)}function Rn(){_||(J=J==="zh"?"en":"zh",g.setSetting("language",J),je())}function G(e=""){if(_)return;let t=y(),{kindCount:n,piecesPerTurn:o}=K[I],r=He(ee,I,d=>t.levels[d],d=>{I=d,g.setSetting("level",d),Ke(),G()}),s=l("div","sets");for(let d of oe){let v=S("","set",()=>{de=d,g.setSetting("pictures",d),je(),G()});v.setAttribute("aria-pressed",String(d===de));let $=l("span","set-pictures");for(let O of Re[d]){let c=l("img");c.src=O,c.alt="",$.append(c)}v.append(l("span","",t.sets[d]),$),s.append(v)}let a=d=>T.open&&T.querySelector(`details.${d}`)?.open===!0,i=l("details","sharing");i.open=a("sharing"),i.append(l("summary","",t.sharing),...Dn());let m=l("details","saving");m.open=e!==""||a("saving"),m.append(l("summary","",t.saving),...Gn(e));let f=[l("h2","",me?t.title:t.settings),l("h3","",t.level),r,l("p","detail",t.levelDetail(n,o)),l("h3","",t.pictures),s,i,m];g.persistent||f.push(l("p","warning",t.notSaved)),f.push(Y(S(t.language,"button quiet",()=>{Rn(),G()}),S(me?t.start:t.close,"button",Z)));let p=T.open?T.scrollTop:0;X(f),T.scrollTop=p,P.status!=="off"&&P.status!=="refused"&&(Te=()=>G(e))}function Dn(){let e=y();if(P.status!=="off"&&P.status!=="refused"){let s=l("div","actions-row");return s.append(S(e.shareStop,"button quiet",()=>{P.disconnect(),g.setSetting("share-code",""),G()})),[Mt(),s]}let t=l("p","detail",P.status==="refused"?e.shared.refused:e.shareHint);t.setAttribute("role","status");let n=l("form","name-form"),o=l("input");o.placeholder=e.shareCode,o.setAttribute("aria-label",e.shareCode),o.autocomplete="off",o.spellcheck=!1;let r=l("button","button",e.shareConnect);return r.type="submit",n.append(o,r),n.addEventListener("submit",s=>{s.preventDefault();let a=o.value.trim();!a||r.disabled||(r.disabled=!0,t.textContent=e.shared.busy,P.connect(a).then(i=>{if(r.disabled=!1,i==="refused"){t.textContent=e.shareWrong;return}g.setSetting("share-code",a),n.isConnected&&G()}))}),[t,n]}function Pt(){let e=new Date,t=n=>String(n).padStart(2,"0");return`${y().title}-${e.getFullYear()}-${t(e.getMonth()+1)}-${t(e.getDate())}.json`}function Nn(){let e=URL.createObjectURL(new Blob([g.exportBackup()],{type:"application/json"})),t=l("a");t.href=e,t.download=Pt(),document.body.append(t),t.click(),t.remove(),setTimeout(()=>URL.revokeObjectURL(e),6e4)}function Bn(e){let t=l("input");t.type="file",t.accept=".json,application/json",t.hidden=!0,t.addEventListener("cancel",()=>t.remove()),t.addEventListener("change",()=>{let n=t.files?.[0];t.remove(),n&&n.text().catch(()=>"").then(o=>{let r=g.importBackup(o);r!==null&&(St(),fe.setPlaying(F),Ke()),e(r===null?y().notBackup:y().restored(r)),r&&P.sync()})}),document.body.append(t),t.click()}function Gn(e){let t=y(),n=p=>{p.then(()=>G(),d=>{console.warn("Autosave file refused",d),G(t.autosaveError)})},o=l("div","actions-row");o.append(S(t.backup,"button quiet",Nn),S(t.restore,"button quiet",()=>Bn(G)));let r=l("p","warning",e);if(r.setAttribute("role","status"),!R.supported)return[o,r,l("p","detail",t.autosaveUnsupported)];let s=l("div","actions-row"),a=S(t.stopSaving,"button quiet",()=>n(R.stop())),{status:i,fileName:m}=R;i==="off"?s.append(S(t.autosave,"button quiet",()=>n(R.choose(Pt())))):i==="on"?s.append(a):s.append(S(i==="ask"?t.allow:t.tryAgain,"button",()=>n(R.allow())),a);let f={off:t.autosaveOff,on:t.autosaveOn(m),ask:t.autosaveAsk(m),failed:t.autosaveFailed(m)}[i];return[o,r,l("p","detail",f),s]}async function On(){if(await R.resume(),R.status!=="ask"||T.open)return;let e=y();X([l("h2","",e.autosave),l("p","",e.autosaveAsk(R.fileName)),Y(S(e.notNow,"button quiet",Z),S(e.allow,"button",()=>{R.allow().catch(console.warn).then(Z)}))])}var Qn=6e4,se=Ve(g.getSetting("playtime"),Date.now()),It=0;function Fn(){let e=Date.now(),t=!document.hidden&&e-It<Qn;se=qe(se,e,t),t&&g.setSetting("playtime",JSON.stringify(se)),Ue(se)&&!_&&!T.open&&Hn()}function Hn(){let e=y(),t=Date.now()+L.restMinutes*6e4,n=l("p","",e.breakText(L.playMinutes)),o=l("p","final"),r=S(e.breakSkip,"button quiet",()=>{clearInterval(a),se={played:0,last:Date.now()},g.setSetting("playtime",JSON.stringify(se)),fe.setPlaying(F),Z()}),s=()=>{let i=Math.max(0,Math.ceil((t-Date.now())/1e3));o.textContent=`${Math.floor(i/60)}:${String(i%60).padStart(2,"0")}`,!(i>0)&&(clearInterval(a),n.textContent=e.breakDone,r.textContent=e.breakContinue,r.className="button")},a=window.setInterval(s,500);s(),fe.setPlaying(!1),X([l("h2","",e.breakTitle),n,o,Y(r)],!1)}function Ke(){let e=g.loadGame(I);e&&!e.state.over?Tt(e):Ee()}ge.addEventListener("keydown",e=>{let t=M.indexOf(document.activeElement);if(t===-1)return;let n=Math.floor(t/Q),o=t%Q,r={ArrowUp:n>0?t-Q:null,ArrowDown:n<Q-1?t+Q:null,ArrowLeft:o>0?t-1:null,ArrowRight:o<Q-1?t+1:null};if(!(e.key in r))return;e.preventDefault();let s=r[e.key];s!=null&&(M[t].tabIndex=-1,M[s].tabIndex=0,M[s].focus())});k("restart").addEventListener("click",An);k("leaderboard").addEventListener("click",()=>{Ce(),P.sync()});k("settings").addEventListener("click",()=>G());k("music").addEventListener("click",()=>{F=!F,g.setSetting("music",F?"on":"off"),fe.setPlaying(F),xt()});for(let e of["click","keydown"])window.addEventListener(e,()=>{It=Date.now(),fe.wake()});window.setInterval(Fn,1e3);document.addEventListener("visibilitychange",()=>{document.hidden?R.flush():P.sync()});window.addEventListener("online",()=>{P.sync()});Ke();me&&G();On();P.sync();})();</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>五个好朋友</title>
+    <style>
+      /* ===== Colors and board size ===== */
+
+      /* The page is the light green tested against white in doi.org/10.3389/fpsyg.2025.1627013. */
+      /* The rest are low-saturation neighbours of it, with contrast checked in test/colors.test.ts. */
+      :root {
+        --ink: #26382b;
+        --soft-ink: #43574a;
+        --page: #cfe8cc;
+        --panel: #f3f8f0;
+        --cell: #eaf3e6;
+        --grid: #a5c4a4;
+        --accent: #3c6e55;
+        --selected: #fbeec2;
+        --board: min(calc(100vw - 16px), calc(100vh - 168px), 780px);
+      }
+      @supports (height: 100dvh) {
+        :root {
+          --board: min(calc(100vw - 16px), calc(100dvh - 168px), 780px);
+        }
+      }
+
+      /* ===== Page ===== */
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 8px;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          18px/1.35 system-ui,
+          -apple-system,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @supports (height: 100dvh) {
+        body {
+          min-height: 100dvh;
+        }
+      }
+
+      .bar {
+        width: max(var(--board), min(100%, 340px));
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+      .bar > :first-child {
+        justify-self: start;
+      }
+      .bar > :last-child {
+        justify-self: end;
+      }
+      .label {
+        color: var(--soft-ink);
+        font-size: 15px;
+      }
+
+      /* ===== Buttons ===== */
+
+      .button {
+        min-height: 48px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .button.quiet {
+        background: var(--panel);
+        color: var(--ink);
+      }
+      .button:hover {
+        filter: brightness(1.06);
+      }
+      :focus-visible {
+        outline: 3px solid #1d5fae;
+        outline-offset: 2px;
+      }
+      .tools {
+        display: flex;
+        justify-content: space-between;
+      }
+      /* ‹ music › reads as one control: joined buttons, with a fixed middle so the arrows never move. */
+      .music {
+        display: flex;
+        gap: 2px;
+      }
+      .music .button {
+        padding: 8px 0;
+        border-radius: 0;
+      }
+      .music .button:first-child {
+        width: 42px;
+        border-radius: 12px 0 0 12px;
+      }
+      .music .button:last-child {
+        width: 42px;
+        border-radius: 0 12px 12px 0;
+      }
+      #music {
+        width: 6.2em;
+        white-space: nowrap;
+      }
+      #music[aria-pressed='false'] {
+        color: var(--soft-ink);
+        font-weight: 400;
+      }
+
+      /* ===== Next pieces and score ===== */
+
+      .next {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .next-pieces {
+        display: flex;
+        gap: 4px;
+      }
+      .next-pieces .piece {
+        position: static;
+        width: 36px;
+        height: 36px;
+      }
+      .scores {
+        text-align: right;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .scores strong {
+        font-size: 30px;
+      }
+
+      /* ===== Board and pieces ===== */
+
+      .board {
+        position: relative;
+        width: var(--board);
+        height: var(--board);
+        display: grid;
+        grid-template: repeat(9, 1fr) / repeat(9, 1fr);
+        gap: 2px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--grid);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .cell {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: var(--cell);
+        cursor: pointer;
+      }
+      .cell:focus-visible {
+        z-index: 2;
+        outline-offset: 0;
+      }
+
+      .piece {
+        position: absolute;
+        inset: 4%;
+        display: block;
+        pointer-events: none;
+      }
+      .piece img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .cell.selected {
+        background: var(--selected);
+        box-shadow: inset 0 0 0 3px var(--accent);
+      }
+      .cell.selected .piece {
+        animation: bounce 0.55s ease-in-out infinite alternate;
+      }
+      .cell.blocked .piece {
+        animation: shake 0.35s linear;
+      }
+      .piece.moving {
+        inset: auto;
+        z-index: 3;
+      }
+      .piece.arriving {
+        animation: arrive 0.24s ease-out;
+      }
+      .piece.clearing {
+        animation: vanish 0.42s ease-in forwards;
+      }
+      .points {
+        position: absolute;
+        z-index: 4;
+        transform: translate(-50%, -50%);
+        padding: 2px 14px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        pointer-events: none;
+        animation: rise 0.9s ease-out forwards;
+      }
+      @keyframes bounce {
+        from {
+          transform: translateY(3%) scale(0.96);
+        }
+        to {
+          transform: translateY(-5%) scale(1.02);
+        }
+      }
+      @keyframes shake {
+        20%,
+        60% {
+          transform: translateX(-9%);
+        }
+        40%,
+        80% {
+          transform: translateX(9%);
+        }
+      }
+      @keyframes arrive {
+        from {
+          transform: scale(0);
+        }
+      }
+      @keyframes vanish {
+        30% {
+          transform: scale(1.14);
+          opacity: 1;
+        }
+        to {
+          transform: scale(0);
+          opacity: 0;
+        }
+      }
+      @keyframes rise {
+        70% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+          margin-top: -48px;
+        }
+      }
+
+      /* ===== Message and boxes ===== */
+
+      .message {
+        position: fixed;
+        left: 50%;
+        bottom: 76px;
+        z-index: 5;
+        max-width: 92vw;
+        transform: translateX(-50%);
+        padding: 10px 18px;
+        border-radius: 12px;
+        background: var(--ink);
+        color: #fff;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.15s;
+      }
+      .message.visible {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      dialog {
+        width: min(94vw, 480px);
+        max-height: 92vh;
+        overflow: auto;
+        padding: 22px;
+        border: 0;
+        border-radius: 18px;
+        background: var(--panel);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: rgb(38 56 43 / 50%);
+      }
+      dialog h2 {
+        margin: 0 0 10px;
+        font-size: 26px;
+      }
+      dialog h3 {
+        margin: 18px 0 8px;
+        font-size: 19px;
+      }
+      dialog p {
+        margin: 0 0 14px;
+      }
+      dialog .detail {
+        color: var(--soft-ink);
+        font-size: 14px;
+      }
+      dialog p.detail {
+        margin: 8px 0;
+      }
+      dialog p:empty {
+        margin: 0;
+      }
+      summary {
+        padding: 10px 0;
+        color: var(--soft-ink);
+        font-size: 16px;
+        cursor: pointer;
+      }
+      details {
+        margin-top: 10px;
+      }
+      details + details {
+        margin-top: 0;
+      }
+      .button:disabled {
+        opacity: 0.6;
+      }
+      .final {
+        margin: 0;
+        font-size: 52px;
+        line-height: 1.1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .warning {
+        margin-top: 14px;
+        color: var(--accent);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .actions .button {
+        flex: 1 1 auto;
+      }
+      /* Keeps the closing buttons in reach when a box is taller than the screen. */
+      dialog > .actions {
+        position: sticky;
+        bottom: -22px;
+        margin-bottom: -22px;
+        padding: 8px 0 22px;
+        background: var(--panel);
+      }
+      .actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .actions-row .button {
+        flex: 1 1 auto;
+      }
+      dialog .button.quiet {
+        background: var(--cell);
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .tabs .button {
+        flex: 1;
+        padding: 8px 4px;
+      }
+      .tabs .button[aria-pressed='true'] {
+        background: var(--ink);
+        color: #fff;
+      }
+      .table-wrap {
+        max-height: 46vh;
+        overflow-y: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        text-align: left;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--soft-ink);
+      }
+      th,
+      td {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--cell);
+      }
+      td.name {
+        word-break: break-word;
+      }
+      .number {
+        text-align: right;
+      }
+      tr.current {
+        background: var(--selected);
+        font-weight: 700;
+      }
+      .sets {
+        display: grid;
+        gap: 8px;
+      }
+      .set {
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 3px solid transparent;
+        border-radius: 14px;
+        background: var(--cell);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .set[aria-pressed='true'] {
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      .set-pictures {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .set-pictures img {
+        display: block;
+        width: 100%;
+      }
+      .names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .name-form {
+        display: flex;
+        gap: 8px;
+      }
+      .name-form input {
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        padding: 8px 12px;
+        border: 2px solid var(--grid);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      /* ===== Small screens and reduced motion ===== */
+
+      @media (max-width: 480px) {
+        .button {
+          padding: 8px 10px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .tools .button {
+          font-size: 16px;
+        }
+        .bar {
+          font-size: 16px;
+        }
+        .next-pieces .piece {
+          width: 30px;
+          height: 30px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cell.selected .piece,
+        .cell.blocked .piece,
+        .piece.arriving {
+          animation: none;
+        }
+        .piece.clearing {
+          animation: none;
+          opacity: 0.35;
+        }
+        .points {
+          animation: none;
+        }
+      }
+      @media (max-width: 380px) {
+        .tools .button {
+          padding: 8px;
+          font-size: 14px;
+          white-space: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top: restart, the pieces that come next, and the score. The script fills in all wording. -->
+    <header class="bar">
+      <button id="restart" class="button" type="button"></button>
+      <div class="next">
+        <span id="next-label" class="label"></span><span id="next" class="next-pieces"></span>
+      </div>
+      <div class="scores">
+        <div><span id="score-label" class="label"></span> <strong id="score">0</strong></div>
+        <div class="best"><span id="best-label" class="label"></span> <span id="best">0</span></div>
+      </div>
+    </header>
+
+    <!-- The 9×9 board. The script adds the squares. -->
+    <main>
+      <div id="board" class="board" role="group"></div>
+    </main>
+
+    <!-- Bottom: settings, music and leaderboard. -->
+    <footer class="bar tools">
+      <button id="settings" class="button quiet" type="button"></button>
+      <div id="music-player" class="music" role="group">
+        <button id="music-previous" class="button quiet" type="button">‹</button>
+        <button id="music" class="button quiet" type="button"></button>
+        <button id="music-next" class="button quiet" type="button">›</button>
+      </div>
+      <button id="leaderboard" class="button" type="button"></button>
+    </footer>
+
+    <!-- A short message that fades away, and the box used for settings, scores and questions. -->
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <dialog id="dialog"></dialog>
+
+    <script>
+      /*
+       * Contents
+       *  1. Numbers that shape the game
+       *  2. Wording, in Chinese and English
+       *  3. Pictures: drawing helpers
+       *  4. Pictures: nature spirits
+       *  5. Pictures: animals, fruit and vegetables
+       *  6. Rules
+       *  7. Scores saved on this device
+       *  8. Shared leaderboard
+       *  9. Automatic saving to a file
+       * 10. Rest reminder
+       * 11. Music
+       * 12. The screen
+       */
+      (function () {
+        'use strict';
+
+        // ===== 1. Numbers that shape the game =====
+
+        /** Every number that shapes the game. */
+
+        const CONFIG = {
+          boardSize: 9,
+          initialPieces: 5,
+          minLine: 5,
+          /** Points for clearing 5, 6, 7, 8 and 9 pieces. */
+          linePoints: [50, 100, 150, 200, 300],
+          /** Crossing lines can clear more than 9: each piece beyond the list adds this much. */
+          extraPoints: 100,
+          /** Suggest a rest after this much playing time. */
+          playMinutes: 30,
+          /** Length of the suggested rest. */
+          restMinutes: 5,
+        };
+
+        /** Difficulty levels, easiest first. Fewer kinds and fewer new pieces make longer games. */
+        const LEVELS = {
+          easy: { kindCount: 5, piecesPerTurn: 3 },
+          normal: { kindCount: 6, piecesPerTurn: 3 },
+          classic: { kindCount: 7, piecesPerTurn: 3 },
+          hard: { kindCount: 7, piecesPerTurn: 4 },
+        };
+
+        const LEVEL_IDS = Object.keys(LEVELS);
+        const DEFAULT_LEVEL = 'classic';
+        const isLevel = (value) => LEVEL_IDS.some((id) => id === value);
+
+        /** Where shared scores are kept. The repository is private; see shared.ts. */
+        const SHARED_SCORES = {
+          repository: 'local-ring/five-friends-scores',
+          file: 'scores.json',
+          /** The file keeps this many of the best and of the latest games on each level. */
+          keepPerLevel: 100,
+        };
+
+        // ===== 2. Wording, in Chinese and English =====
+
+        /** All wording, in both languages. Creature names follow the order used in creatures.ts. */
+
+        const en = {
+          title: 'Five Friends',
+          restart: 'Restart',
+          next: 'Next',
+          score: 'Score',
+          best: 'Best',
+          leaderboard: 'Leaderboard',
+          language: '中文',
+          board: 'Game board',
+          noPath: 'The way there is blocked',
+          restartTitle: 'Start a new game?',
+          restartText: 'This game will end. Its score will be saved.',
+          restartConfirm: 'New game',
+          cancel: 'Keep playing',
+          gameOver: 'Game over',
+          newBest: 'New personal best!',
+          rank: (rank) => `Number ${rank} on the leaderboard`,
+          playAgain: 'Play again',
+          top10: 'Top 10',
+          recent: 'Recent',
+          player: 'Name',
+          date: 'Date',
+          noScores: 'No finished games yet',
+          close: 'Close',
+          start: 'Start',
+          nameTitle: (rank) => `Number ${rank} on the leaderboard!`,
+          nameHint: 'Your name',
+          nameSave: 'Save',
+          nameSkip: 'Skip',
+          notSaved: 'This browser is blocking storage, so scores will be lost when you close the page.',
+          emptyCell: (row, col) => `Row ${row}, column ${col}, empty`,
+          pieceCell: (row, col, name) => `Row ${row}, column ${col}, ${name}`,
+          settings: 'Settings',
+          music: 'Music',
+          musicOff: 'Music off',
+          previousMood: 'Previous music',
+          nextMood: 'Next music',
+          moods: { calm: 'Calm', cheerful: 'Cheerful', dreamy: 'Dreamy', rainy: 'Rainy', ancient: 'Ancient' },
+          pictures: 'Pictures',
+          sets: { spirits: 'Spirits', animals: 'Animals', garden: 'Fruit and vegetables' },
+          breakTitle: 'Time for a rest',
+          breakText: (minutes) =>
+            `You have played for ${minutes} minutes. Stand up, stretch, and look at something far away.`,
+          breakDone: 'Rest finished. Enjoy your game!',
+          breakSkip: 'Continue now',
+          breakContinue: 'Continue',
+          level: 'Difficulty',
+          levels: { easy: 'Easy', normal: 'Normal', classic: 'Classic', hard: 'Hard' },
+          levelDetail: (kinds, perTurn) => `${kinds} kinds · ${perTurn} new each turn`,
+          sharing: 'Shared leaderboard',
+          shareHint: 'Enter the family share code once to see everyone’s scores.',
+          shareCode: 'Share code',
+          shareConnect: 'Join',
+          shareStop: 'Stop sharing',
+          shareWrong: 'That share code did not work.',
+          shared: {
+            busy: 'Updating shared scores…',
+            on: 'Shared with everyone',
+            offline: 'Could not connect. Scores are safe here and will be shared later.',
+            refused: 'The share code no longer works. Please enter a new one.',
+          },
+          saving: 'Backup',
+          backup: 'Save a backup',
+          restore: 'Load a backup',
+          restored: (count) => `Backup loaded. Scores added: ${count}.`,
+          notBackup: 'That file is not a Five Friends backup.',
+          autosave: 'Save automatically',
+          autosaveOff: 'Choose a new file once, and the game keeps it up to date.',
+          autosaveOn: (file) => `Saving automatically to “${file}”.`,
+          autosaveAsk: (file) => `The browser needs your permission to keep saving to “${file}”.`,
+          autosaveFailed: (file) => `Could not save to “${file}”. Scores are still kept in this browser.`,
+          autosaveUnsupported:
+            'This browser cannot save to a file automatically. Use “Save a backup” instead.',
+          autosaveError: 'The browser did not allow that file.',
+          allow: 'Allow',
+          tryAgain: 'Try again',
+          stopSaving: 'Turn off',
+          notNow: 'Not now',
+          kinds: {
+            spirits: ['star', 'sprout', 'ember', 'raindrop', 'blossom', 'moon', 'cloud'],
+            animals: ['chick', 'frog', 'fox', 'penguin', 'rabbit', 'owl', 'panda'],
+            garden: ['lemon', 'pear', 'pumpkin', 'blueberry', 'peach', 'aubergine', 'garlic'],
+          },
+        };
+
+        const zh = {
+          title: '五个好朋友',
+          restart: '重新开始',
+          next: '下一批',
+          score: '得分',
+          best: '最高',
+          leaderboard: '排行榜',
+          language: 'English',
+          board: '棋盘',
+          noPath: '路被挡住了，走不过去',
+          restartTitle: '开始新的一局？',
+          restartText: '这一局会结束，得分会保存下来。',
+          restartConfirm: '新的一局',
+          cancel: '继续玩',
+          gameOver: '游戏结束',
+          newBest: '打破个人纪录！',
+          rank: (rank) => `排行榜第 ${rank} 名`,
+          playAgain: '再玩一局',
+          top10: '前十名',
+          recent: '最近',
+          player: '名字',
+          date: '日期',
+          noScores: '还没有完成的游戏',
+          close: '关闭',
+          start: '开始',
+          nameTitle: (rank) => `上榜了！第 ${rank} 名`,
+          nameHint: '您的名字',
+          nameSave: '保存',
+          nameSkip: '跳过',
+          notSaved: '浏览器禁止了存储，关闭页面后得分会丢失。',
+          emptyCell: (row, col) => `第 ${row} 行第 ${col} 列，空`,
+          pieceCell: (row, col, name) => `第 ${row} 行第 ${col} 列，${name}`,
+          settings: '设置',
+          music: '音乐',
+          musicOff: '音乐：关',
+          previousMood: '上一种音乐',
+          nextMood: '下一种音乐',
+          moods: { calm: '宁静', cheerful: '欢快', dreamy: '梦幻', rainy: '雨天', ancient: '古韵' },
+          pictures: '图案',
+          sets: { spirits: '精灵', animals: '动物', garden: '蔬菜水果' },
+          breakTitle: '休息一下吧',
+          breakText: (minutes) => `已经玩了 ${minutes} 分钟。站起来活动一下，看看远处，让眼睛放松放松。`,
+          breakDone: '休息好了，继续玩吧！',
+          breakSkip: '现在继续',
+          breakContinue: '继续玩',
+          level: '难度',
+          levels: { easy: '轻松', normal: '普通', classic: '经典', hard: '挑战' },
+          levelDetail: (kinds, perTurn) => `${kinds} 种图案 · 每次新增 ${perTurn} 个`,
+          sharing: '共享排行榜',
+          shareHint: '输入一次家人的共享码，就能看到大家的得分。',
+          shareCode: '共享码',
+          shareConnect: '加入',
+          shareStop: '停止共享',
+          shareWrong: '这个共享码不能用，请检查一下。',
+          shared: {
+            busy: '正在更新大家的得分…',
+            on: '已和大家共享',
+            offline: '暂时连不上网络。得分已存在这里，以后会自动共享。',
+            refused: '共享码失效了，请输入新的共享码。',
+          },
+          saving: '备份',
+          backup: '保存备份',
+          restore: '读取备份',
+          restored: (count) => `备份已读取，新增 ${count} 条得分记录。`,
+          notBackup: '这个文件不是“五个好朋友”的备份。',
+          autosave: '自动保存',
+          autosaveOff: '选一次新文件，以后游戏会自动更新它。',
+          autosaveOn: (file) => `正在自动保存到“${file}”。`,
+          autosaveAsk: (file) => `浏览器需要您同意，才能继续保存到“${file}”。`,
+          autosaveFailed: (file) => `没能保存到“${file}”。得分仍保存在这个浏览器里。`,
+          autosaveUnsupported: '这个浏览器不能自动保存到文件，请用“保存备份”。',
+          autosaveError: '浏览器不允许使用这个文件。',
+          allow: '同意',
+          tryAgain: '再试一次',
+          stopSaving: '关闭自动保存',
+          notNow: '以后再说',
+          kinds: {
+            spirits: ['星星', '小芽', '火苗', '雨滴', '花朵', '月亮', '云朵'],
+            animals: ['小鸡', '青蛙', '狐狸', '企鹅', '兔子', '猫头鹰', '熊猫'],
+            garden: ['柠檬', '梨', '南瓜', '蓝莓', '桃子', '茄子', '大蒜'],
+          },
+        };
+
+        const STRINGS = { en, zh };
+
+        // ===== 3. Pictures: drawing helpers =====
+
+        /** Small helpers that write SVG, used by all pictures. */
+
+        const ellipse = (cx, cy, rx, ry, fill, extra = '') =>
+          `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+        const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+        /** Draws a shape and its mirror image, so left and right always match. */
+        const both = (shape) => `${shape}<g transform="matrix(-1 0 0 1 100 0)">${shape}</g>`;
+
+        // ===== 4. Pictures: nature spirits =====
+
+        /**
+         * Nature spirits in a paper cut style: flat layers of colored paper, no outline.
+         * Same canvas rules as creatures.ts: 100×100, centred on x = 50, facing forward, one ground line.
+         */
+
+        /** Order: star, sprout, ember, raindrop, blossom, moon, cloud. */
+        const PAPERS = [
+          { main: '#f2c23a', light: '#fde79a', dark: '#d99a1c' },
+          { main: '#69b35c', light: '#b5df9b', dark: '#468f42' },
+          { main: '#ee7d3b', light: '#fdbb74', dark: '#d0552a' },
+          { main: '#559bd8', light: '#aad6f5', dark: '#3576b8' },
+          { main: '#f08fb0', light: '#fcc9d9', dark: '#d9658f' },
+          { main: '#8d75c4', light: '#c3b3e8', dark: '#6a51a5' },
+          // A white cloud would vanish on the pale board, so this one is a grey rain cloud.
+          { main: '#a9b1bd', light: '#eef2f7', dark: '#6f7a8b' },
+        ];
+
+        const DARK = '#33302e';
+
+        const line = (d, width, color = DARK) => path(d, 'none', `stroke="${color}" stroke-width="${width}"`);
+        const circlePath = (x, y, r) =>
+          `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+        /** Outline through the points with rounded corners. */
+        function softShape(points, rounding) {
+          const towards = (a, b) =>
+            `${(a[0] + (b[0] - a[0]) * rounding).toFixed(1)} ${(a[1] + (b[1] - a[1]) * rounding).toFixed(1)}`;
+          return `${points
+            .map((point, i) => {
+              const before = points[(i + points.length - 1) % points.length];
+              const after = points[(i + 1) % points.length];
+              return `${i ? 'L' : 'M'}${towards(point, before)}Q${point[0].toFixed(1)} ${point[1].toFixed(1)} ${towards(point, after)}`;
+            })
+            .join('')}Z`;
+        }
+
+        const STAR = softShape(
+          Array.from({ length: 10 }, (_, i) => {
+            const radius = i % 2 ? 28 : 46;
+            const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+            return [50 + radius * Math.cos(angle), 54 + radius * Math.sin(angle)];
+          }),
+          0.36,
+        );
+        const PETALS = Array.from({ length: 5 }, (_, i) => {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+          return circlePath(
+            Number((50 + 22 * Math.cos(angle)).toFixed(1)),
+            Number((53 + 21 * Math.sin(angle)).toFixed(1)),
+            19,
+          );
+        }).join('');
+
+        const BODIES = [
+          STAR,
+          'M50 33C71 33 83 46 83 62C83 80 69 90 50 90C31 90 17 80 17 62C17 46 29 33 50 33Z',
+          'M55 7C57 23 82 33 83 58C84 79 69 90 50 90C31 90 16 79 17 58C18 45 27 40 29 26C36 30 39 35 40 41C48 33 55 22 55 7Z',
+          'M53 8C56 27 82 43 82 63C82 81 68 90 50 90C32 90 18 81 18 63C18 44 47 28 53 8Z',
+          PETALS,
+          circlePath(50, 57, 33),
+          'M29 89C11 89 7 73 17 64C10 50 22 39 33 42C37 22 63 21 68 38C83 34 93 49 84 63C94 73 89 89 71 89Z',
+        ];
+        const EYE_HEIGHTS = [54, 62, 64, 65, 53, 63, 62];
+
+        function spiritEyes(kind, y, gap) {
+          const x = 50 - gap;
+          if (kind === 0) return both(line(`M${x - 4.5} ${y + 2}Q${x} ${y - 5} ${x + 4.5} ${y + 2}`, 2.6)); // beaming
+          if (kind === 5) return both(line(`M${x - 4.5} ${y - 1}Q${x} ${y + 5} ${x + 4.5} ${y - 1}`, 2.6)); // asleep
+          return both(ellipse(x, y, 3.7, 4.3, DARK) + ellipse(x + 1.2, y - 1.5, 1.3, 1.3, '#fff'));
+        }
+
+        function mouth(kind, y) {
+          switch (kind) {
+            case 2: // laughing
+              return path(
+                `M44 ${y + 6}Q50 ${y + 8} 56 ${y + 6}Q55 ${y + 14} 50 ${y + 14}Q45 ${y + 14} 44 ${y + 6}Z`,
+                '#8c2f28',
+                `stroke="${DARK}" stroke-width="1.6"`,
+              );
+            case 3:
+              return line(`M44 ${y + 7}Q47 ${y + 11} 50 ${y + 7}Q53 ${y + 11} 56 ${y + 7}`, 2.2);
+            case 5:
+              return ellipse(50, y + 9, 2.2, 2.6, DARK);
+            default:
+              return line(`M45.5 ${y + 7}Q50 ${y + (kind === 6 ? 13 : 12)} 54.5 ${y + 7}`, 2.3);
+          }
+        }
+
+        function spiritFace(kind) {
+          const y = EYE_HEIGHTS[kind];
+          const gap = kind === 4 ? 9 : 12;
+          const cheeks = both(
+            ellipse(42 - gap, y + 6.5, kind === 4 ? 3 : 4.4, 2.8, '#ef6a6a', 'opacity=".42"'),
+          );
+          return cheeks + spiritEyes(kind, y, gap) + mouth(kind, y);
+        }
+
+        /** Paper pieces glued on top of the body. */
+        function details(kind, paper) {
+          switch (kind) {
+            case 2:
+              return path(
+                'M51 44C55 55 70 59 69 72C68 84 60 88 50 88C40 88 32 84 31 72C30 62 45 57 51 44Z',
+                '#ffd98a',
+              );
+            case 3:
+              return path('M29 58Q31 47 40 40', 'none', 'stroke="#fff" stroke-width="4" opacity=".6"');
+            case 4:
+              return ellipse(50, 55, 21.5, 21.5, '#fff2cf');
+            case 5:
+              return (
+                ellipse(70, 79, 5, 3.6, paper.dark, 'opacity=".45"') +
+                ellipse(29, 78, 3.4, 2.6, paper.dark, 'opacity=".45"') +
+                path(
+                  'M19 50C18 26 38 13 57 16C76 18 91 30 92 47C85 42 80 41 79 44C66 36 36 37 19 50Z',
+                  '#4f74b8',
+                ) +
+                ellipse(91, 51, 5.5, 5.5, '#fbe3a0')
+              );
+            default:
+              return '';
+          }
+        }
+
+        function spirit(kind) {
+          const paper = PAPERS[kind];
+          const body = BODIES[kind];
+          const feet = both(ellipse(38, 91, 8, 4, paper.dark));
+          const leaves =
+            kind === 1
+              ? both(path('M50 30Q31 3 10 13Q17 36 50 30Z', paper.dark)) + line('M50 36V27', 3.4, paper.dark)
+              : '';
+          const layers = `<g clip-path="url(#b)">${ellipse(50, 103, 50, 25, paper.dark, 'opacity=".55"')}${ellipse(34, 24, 30, 18, paper.light, 'opacity=".55"')}</g>`;
+          return (
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="b"><path d="${body}"/></clipPath></defs>` +
+            `<g stroke-linejoin="round" stroke-linecap="round">${feet}${leaves}${path(body, paper.main)}${layers}${details(kind, paper)}${spiritFace(kind)}</g></svg>`
+          );
+        }
+
+        // ===== 5. Pictures: animals, fruit and vegetables =====
+
+        /** The first set is the default. */
+        const SET_IDS = ['spirits', 'animals', 'garden'];
+
+        /** Order matters: yellow, green, orange, blue, pink, purple, white. Names are in strings.ts. */
+        const COLORS = [
+          { main: '#f4c93c', light: '#fdf0b8', line: '#8a6410' },
+          { main: '#58a85c', light: '#d3ecc4', line: '#24592c' },
+          { main: '#ea8436', light: '#fdeedd', line: '#8a4010' },
+          { main: '#4d8fd0', light: '#f4f9fd', line: '#1f4c7c' },
+          { main: '#f196b6', light: '#fde3ec', line: '#99405f' },
+          { main: '#8a69bd', light: '#e6dbf5', line: '#482d73' },
+          { main: '#fcfaf3', light: '#ffffff', line: '#4a4a48' },
+        ];
+
+        const INK = '#2c2a28';
+
+        const plain = 'stroke="none"';
+
+        function eyes(y, gap, r = 4.4) {
+          return both(
+            ellipse(50 - gap, y, r, r * 1.12, INK, plain) +
+              ellipse(50 - gap + 1.4, y - 1.8, r * 0.34, r * 0.34, '#fff', plain),
+          );
+        }
+        const cheeks = (y, gap) => both(ellipse(50 - gap, y, 4.6, 3, '#f0736a', `${plain} opacity="0.45"`));
+        const smile = (y, w = 5) =>
+          `<path d="M${50 - w} ${y}Q50 ${y + w} ${50 + w} ${y}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+        const beak = (y) =>
+          path(`M44 ${y}Q50 ${y - 4} 56 ${y}Q53 ${y + 7} 50 ${y + 7.5}Q47 ${y + 7} 44 ${y}Z`, '#f0932b');
+
+        const svg = (line, body) =>
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="${line}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+
+        /** Ears, tufts and similar: whatever sits behind the head. `top` is where the head begins. */
+        function behindHead(kind, c, top) {
+          const y = (n) => top + n;
+          switch (kind) {
+            case 0: // chick: three-feather tuft
+              return path(
+                `M50 ${y(6)}Q36 ${y(-4)} 39 ${y(-12)}Q46 ${y(-10)} 47 ${y(-5)}Q46 ${y(-15)} 50 ${y(-18)}Q54 ${y(-15)} 53 ${y(-5)}Q54 ${y(-10)} 61 ${y(-12)}Q64 ${y(-4)} 50 ${y(6)}Z`,
+                c.main,
+              );
+            case 1: // frog: raised eyes
+              return both(ellipse(31, y(5), 12, 12, c.main));
+            case 2: // fox: pointed ears
+              return both(
+                path(`M20 ${y(24)}Q16 ${y(-4)} 22 ${y(-14)}Q36 ${y(-8)} 44 ${y(6)}Z`, c.main) +
+                  path(`M25 ${y(10)}Q23 ${y(-2)} 25 ${y(-6)}Q32 ${y(-2)} 36 ${y(5)}Z`, '#5b3320', plain),
+              );
+            case 3: // penguin: two small head feathers
+              return path(
+                `M50 ${y(6)}Q40 ${y(-2)} 43 ${y(-11)}Q49 ${y(-9)} 50 ${y(-3)}Q53 ${y(-11)} 59 ${y(-10)}Q59 ${y(-1)} 50 ${y(6)}Z`,
+                c.main,
+              );
+            case 4: // rabbit: long upright ears
+              return both(ellipse(36, y(-1), 8.5, 18.5, c.main) + ellipse(36, y(-1), 4, 12, c.light, plain));
+            case 5: // owl: ear tufts
+              return both(path(`M19 ${y(22)}Q14 ${y(2)} 17 ${y(-9)}Q32 ${y(-5)} 43 ${y(4)}Z`, c.main));
+            default: // panda: round ears
+              return both(ellipse(26, y(6), 11, 11, '#3b3a3a'));
+          }
+        }
+
+        /** Face markings, eyes and mouth. `y` is the height of the eyes. */
+        function face(kind, c, y) {
+          switch (kind) {
+            case 0:
+              return cheeks(y + 9, 23) + eyes(y, 14) + beak(y + 6);
+            case 1:
+              return (
+                both(
+                  ellipse(31, y - 21, 7.5, 7.5, '#fff', plain) +
+                    ellipse(31, y - 20, 4.2, 4.8, INK, plain) +
+                    ellipse(32.4, y - 22, 1.4, 1.4, '#fff', plain),
+                ) +
+                cheeks(y + 6, 24) +
+                smile(y + 3, 13)
+              );
+            case 2:
+              return (
+                both(
+                  path(`M50 ${y - 1}Q38 ${y - 3} 24 ${y + 5}Q28 ${y + 19} 50 ${y + 20}Z`, c.light, plain),
+                ) +
+                eyes(y, 15) +
+                ellipse(50, y + 7, 4, 2.9, INK, plain) +
+                smile(y + 11.5, 4.5)
+              );
+            case 3:
+              return (
+                both(ellipse(39, y + 4, 14, 15, c.light, plain)) +
+                cheeks(y + 10, 21) +
+                eyes(y + 1, 12) +
+                beak(y + 7)
+              );
+            case 4:
+              return (
+                cheeks(y + 9, 22) +
+                eyes(y, 14) +
+                ellipse(50, y + 6, 3, 2.2, '#b4405f', plain) +
+                smile(y + 9.5, 4.5)
+              );
+            case 5:
+              return (
+                both(
+                  ellipse(37, y + 1, 12.5, 12.5, '#fffdf4') +
+                    ellipse(38, y + 1, 5.6, 6.2, INK, plain) +
+                    ellipse(39.8, y - 1.4, 1.8, 1.8, '#fff', plain),
+                ) + beak(y + 9)
+              );
+            default:
+              return (
+                both(
+                  `<ellipse cx="36" cy="${y + 1}" rx="8" ry="10" fill="#3b3a3a" stroke="none" transform="rotate(24 36 ${y + 1})"/>` +
+                    ellipse(37.4, y, 3.4, 3.8, '#fff', plain) +
+                    ellipse(38, y + 0.4, 2, 2.4, INK, plain),
+                ) +
+                cheeks(y + 12, 23) +
+                ellipse(50, y + 8, 3.6, 2.6, INK, plain) +
+                smile(y + 11.5, 4.5)
+              );
+          }
+        }
+
+        function animal(kind) {
+          const c = COLORS[kind];
+          return svg(
+            c.line,
+            behindHead(kind, c, 22) +
+              path(
+                'M50 22C75 22 90 38 90 59C90 80 74 94 50 94C26 94 10 80 10 59C10 38 25 22 50 22Z',
+                c.main,
+              ) +
+              `<g transform="translate(50 56) scale(1.22) translate(-50 -56)">${face(kind, c, kind === 1 ? 54 : 51)}</g>`,
+          );
+        }
+
+        const LEAF = '#69a84f';
+
+        function garden(kind) {
+          const c = COLORS[kind];
+          const leaf = (d) => path(d, LEAF);
+          const stem = path('M47 24Q46 14 50 8L55 10Q53 16 54 24Z', '#8a6a42');
+          const shapes = [
+            // lemon
+            path(
+              'M50 14Q56 15 57 21C76 26 84 40 84 56C84 74 72 89 50 89C28 89 16 74 16 56C16 40 24 26 43 21Q44 15 50 14Z',
+              c.main,
+            ) + leaf('M52 15Q62 3 76 9Q70 21 52 15Z'),
+            // pear
+            stem +
+              leaf('M54 14Q64 4 76 10Q70 22 54 14Z') +
+              path(
+                'M50 20C65 20 67 33 70 43C74 53 83 58 83 70C83 83 69 89 50 89C31 89 17 83 17 70C17 58 26 53 30 43C33 33 35 20 50 20Z',
+                c.main,
+              ),
+            // pumpkin
+            stem + both(ellipse(30, 58, 18, 30, c.main)) + ellipse(50, 58, 21, 31, c.main),
+            // blueberry
+            path('M50 22C74 22 85 38 85 56C85 76 71 89 50 89C29 89 15 76 15 56C15 38 26 22 50 22Z', c.main) +
+              path('M50 30L39 31L36 20L44 21L50 12L56 21L64 20L61 31Z', '#2f6399'),
+            // peach
+            leaf('M50 20Q34 4 18 13Q28 27 50 20Z') +
+              leaf('M50 20Q66 4 82 13Q72 27 50 20Z') +
+              path(
+                'M50 25C62 15 86 26 86 52C86 74 68 86 50 89C32 86 14 74 14 52C14 26 38 15 50 25Z',
+                c.main,
+              ) +
+              `<path d="M50 25Q55 31 52 38" fill="none"/>`,
+            // aubergine
+            path('M50 18C70 18 78 38 80 58C82 78 69 89 50 89C31 89 18 78 20 58C22 38 30 18 50 18Z', c.main) +
+              leaf('M50 34L41 28L28 34Q28 20 46 16L47 7L54 7L54 16Q72 20 72 34L59 28Z'),
+            // garlic
+            path(
+              'M46 8L54 8Q53 24 64 32C80 42 86 52 85 65C84 81 70 89 50 89C30 89 16 81 15 65C14 52 20 42 36 32Q47 24 46 8Z',
+              c.main,
+            ) + both('<path d="M42 34Q26 46 28 58" fill="none" opacity="0.4"/>'),
+          ];
+          return svg(
+            c.line,
+            both(ellipse(37, 89.5, 9, 4.5, c.line)) +
+              shapes[kind] +
+              cheeks(69, 21) +
+              eyes(60, 13) +
+              smile(67),
+          );
+        }
+
+        const DRAW = { spirits: spirit, animals: animal, garden };
+
+        const toDataUrl = (markup) => `data:image/svg+xml,${encodeURIComponent(markup)}`;
+
+        /** Image addresses for each set, in kind order. */
+        const CREATURES = Object.fromEntries(
+          SET_IDS.map((id) => [id, COLORS.map((_, kind) => toDataUrl(DRAW[id](kind)))]),
+        );
+
+        // ===== 6. Rules =====
+
+        /**
+         * The rules, with no knowledge of the screen or storage.
+         * Each function takes a state and returns a new one; randomness is passed in so tests can fix it.
+         */
+
+        /** Cells along each side of the board. */
+        const SIZE = CONFIG.boardSize;
+        const CELL_COUNT = SIZE * SIZE;
+
+        const randomInt = (limit, rng) => Math.floor(rng() * limit);
+
+        const randomKinds = (n, level, rng) =>
+          Array.from({ length: n }, () => randomInt(LEVELS[level].kindCount, rng));
+
+        /** The preview: what the next turn without a clear will add. */
+        const nextKinds = (level, rng) => randomKinds(LEVELS[level].piecesPerTurn, level, rng);
+
+        const emptyCells = (board) => board.flatMap((kind, cell) => (kind === null ? [cell] : []));
+
+        /** Puts the kinds in random empty cells, as many as fit. */
+        function choosePieces(board, kinds, rng) {
+          const free = emptyCells(board);
+          return kinds.slice(0, free.length).map((kind) => {
+            const [cell] = free.splice(randomInt(free.length, rng), 1);
+            return { cell: cell, kind };
+          });
+        }
+
+        function pointsFor(pieceCount) {
+          const points = CONFIG.linePoints;
+          const index = pieceCount - CONFIG.minLine;
+          const beyond = Math.max(0, index - (points.length - 1));
+          return points[index - beyond] + CONFIG.extraPoints * beyond;
+        }
+
+        function newGame(rng, level = DEFAULT_LEVEL) {
+          for (;;) {
+            const board = Array(CELL_COUNT).fill(null);
+            for (const { cell, kind } of choosePieces(
+              board,
+              randomKinds(CONFIG.initialPieces, level, rng),
+              rng,
+            )) {
+              board[cell] = kind;
+            }
+            if (findLines(board).size === 0) {
+              return { level, board, next: nextKinds(level, rng), score: 0, moves: 0, over: false };
+            }
+          }
+        }
+
+        function neighbours(cell) {
+          const row = Math.floor(cell / SIZE);
+          const col = cell % SIZE;
+          const result = [];
+          if (row > 0) result.push(cell - SIZE);
+          if (row < SIZE - 1) result.push(cell + SIZE);
+          if (col > 0) result.push(cell - 1);
+          if (col < SIZE - 1) result.push(cell + 1);
+          return result;
+        }
+
+        /** Shortest path through empty cells, both ends included, or null. Breadth-first search. */
+        function findPath(board, from, to) {
+          if (from === to || board[to] !== null) return null;
+          const cameFrom = new Map([[from, from]]);
+          const queue = [from];
+          for (const cell of queue) {
+            if (cell === to) {
+              const path = [to];
+              while (path[0] !== from) path.unshift(cameFrom.get(path[0]));
+              return path;
+            }
+            for (const next of neighbours(cell)) {
+              if (board[next] === null && !cameFrom.has(next)) {
+                cameFrom.set(next, cell);
+                queue.push(next);
+              }
+            }
+          }
+          return null;
+        }
+
+        /** Every cell that belongs to a line of at least `minLine` matching pieces. */
+        function findLines(board) {
+          const found = new Set();
+          const directions = [
+            [0, 1],
+            [1, 0],
+            [1, 1],
+            [1, -1],
+          ];
+          const inside = (row, col) => row >= 0 && row < SIZE && col >= 0 && col < SIZE;
+
+          for (let cell = 0; cell < CELL_COUNT; cell++) {
+            const kind = board[cell];
+            if (kind === null || kind === undefined) continue;
+            const row = Math.floor(cell / SIZE);
+            const col = cell % SIZE;
+            for (const [dRow, dCol] of directions) {
+              const run = [];
+              let r = row;
+              let c = col;
+              while (inside(r, c) && board[r * SIZE + c] === kind) {
+                run.push(r * SIZE + c);
+                r += dRow;
+                c += dCol;
+              }
+              if (run.length >= CONFIG.minLine) run.forEach((x) => found.add(x));
+            }
+          }
+          return found;
+        }
+
+        /** Plays one turn, or returns null if the move is not allowed (no turn is used). */
+        function playMove(state, from, to, rng) {
+          const kind = state.board[from];
+          if (state.over || kind === null || kind === undefined) return null;
+          const path = findPath(state.board, from, to);
+          if (!path) return null;
+
+          const board = [...state.board];
+          const events = [{ type: 'move', path, kind }];
+          let { next, score } = state;
+          board[from] = null;
+          board[to] = kind;
+
+          const clearLines = () => {
+            const cells = [...findLines(board)];
+            if (cells.length === 0) return false;
+            const points = pointsFor(cells.length);
+            cells.forEach((cell) => {
+              board[cell] = null;
+            });
+            score += points;
+            events.push({ type: 'clear', cells, points });
+            return true;
+          };
+
+          const spawn = () => {
+            const pieces = choosePieces(board, next, rng);
+            pieces.forEach((p) => {
+              board[p.cell] = p.kind;
+            });
+            next = nextKinds(state.level, rng);
+            events.push({ type: 'spawn', pieces });
+          };
+
+          if (!clearLines()) {
+            spawn();
+            clearLines();
+          }
+          // An empty board would leave nothing to move.
+          if (board.every((k) => k === null)) spawn();
+
+          const over = board.every((k) => k !== null);
+          if (over) events.push({ type: 'over' });
+          return { state: { level: state.level, board, next, score, moves: state.moves + 1, over }, events };
+        }
+
+        // ===== 7. Scores saved on this device =====
+
+        /**
+         * Saves scores and unfinished games on this device, and packs them into a backup.
+         */
+
+        /** Settings that travel with a backup. Playing time stays on its own device. */
+        const BACKUP_SETTINGS = ['player', 'level', 'pictures', 'language', 'music', 'mood'];
+
+        const PREFIX = 'five-friends/';
+        /** Where the first version kept its data. */
+        const OLD_PREFIX = 'pokemon-lines/';
+        const MAX_NAME_LENGTH = 20;
+        /** Before levels existed, a line of five was worth 10 instead of 50. */
+        const OLD_SCORE_FACTOR = 5;
+
+        /** Trims a name; returns null unless it has 1 to 20 characters. */
+        function cleanName(raw) {
+          const name = raw.trim();
+          const length = [...name].length; // counts an emoji as one or few characters, not by bytes
+          return length >= 1 && length <= MAX_NAME_LENGTH ? name : null;
+        }
+
+        /** Version-4 UUID. crypto.randomUUID is not available to every locally opened page. */
+        function newId() {
+          const bytes = crypto.getRandomValues(new Uint8Array(16));
+          bytes[6] = (bytes[6] & 0x0f) | 0x40;
+          bytes[8] = (bytes[8] & 0x3f) | 0x80;
+          const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+          return [
+            hex.slice(0, 8),
+            hex.slice(8, 12),
+            hex.slice(12, 16),
+            hex.slice(16, 20),
+            hex.slice(20),
+          ].join('-');
+        }
+
+        const isObject = (v) => typeof v === 'object' && v !== null;
+
+        const isScore = (v) => Number.isSafeInteger(v) && v >= 0;
+
+        /** Reads a score, or returns null if it is damaged. Older scores had no level and used smaller points. */
+        function toRecord(v) {
+          if (!isObject(v)) return null;
+          const { id, name, score, finishedAt } = v;
+          if (
+            typeof id !== 'string' ||
+            typeof name !== 'string' ||
+            !isScore(score) ||
+            typeof finishedAt !== 'string' ||
+            Number.isNaN(Date.parse(finishedAt))
+          )
+            return null;
+          if (v.level === undefined) {
+            return { id, name, level: DEFAULT_LEVEL, score: score * OLD_SCORE_FACTOR, finishedAt };
+          }
+          return isLevel(v.level) ? { id, name, level: v.level, score, finishedAt } : null;
+        }
+
+        const toRecords = (v) => (Array.isArray(v) ? v.map(toRecord).filter((r) => r !== null) : []);
+
+        /** Reads scores that come from outside this device, leaving out any with an unusable name. */
+        const readRecords = (v) => toRecords(v).filter((r) => r.name === '' || cleanName(r.name) === r.name);
+
+        /** Reads an unfinished game, or returns null if it is damaged. */
+        function toSavedGame(v) {
+          if (!isObject(v) || typeof v.id !== 'string' || !isObject(v.state)) return null;
+          const { board, next, score, moves, over } = v.state;
+          const old = v.state.level === undefined;
+          const level = old ? DEFAULT_LEVEL : v.state.level;
+          if (!isLevel(level)) return null;
+          const { kindCount, piecesPerTurn } = LEVELS[level];
+          const isKind = (k) => Number.isInteger(k) && k >= 0 && k < kindCount;
+          const valid =
+            Array.isArray(board) &&
+            board.length === CONFIG.boardSize ** 2 &&
+            board.every((k) => k === null || isKind(k)) &&
+            Array.isArray(next) &&
+            next.length === piecesPerTurn &&
+            next.every(isKind) &&
+            isScore(score) &&
+            isScore(moves) &&
+            typeof over === 'boolean';
+          if (!valid) return null;
+          return {
+            id: v.id,
+            state: { level, board, next, score: old ? score * OLD_SCORE_FACTOR : score, moves, over },
+          };
+        }
+
+        function memoryStorage() {
+          const data = new Map();
+          return {
+            getItem: (key) => data.get(key) ?? null,
+            setItem: (key, value) => {
+              data.set(key, value);
+            },
+            removeItem: (key) => {
+              data.delete(key);
+            },
+          };
+        }
+
+        function canWrite(kv) {
+          try {
+            kv.setItem(`${PREFIX}test`, '1');
+            kv.removeItem(`${PREFIX}test`);
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        const byRank = (a, b) => b.score - a.score || Date.parse(a.finishedAt) - Date.parse(b.finishedAt);
+
+        const byNewest = (a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt);
+
+        /** `onChange` is called after anything that belongs in a backup is saved. */
+        function createStore(preferred, onChange = () => {}) {
+          const persistent = preferred !== null && canWrite(preferred);
+          const kv = persistent ? preferred : memoryStorage();
+
+          const read = (key) => {
+            try {
+              return JSON.parse(kv.getItem(PREFIX + key) ?? 'null');
+            } catch {
+              return null;
+            }
+          };
+          const write = (key, value) => {
+            try {
+              kv.setItem(PREFIX + key, JSON.stringify(value));
+            } catch (error) {
+              console.error('Could not save', key, error); // storage full: keep playing
+            }
+            if (key !== 'setting/playtime') onChange();
+          };
+
+          // Read every time, so two open tabs do not overwrite each other's scores.
+          const scores = () => toRecords(read('scores'));
+          const ranked = (level) =>
+            scores()
+              .filter((r) => r.level === level)
+              .sort(byRank);
+          const gameKey = (level) => `current/${level}`;
+          /** Older versions kept unfinished games under the player's name, and at first without a level. */
+          const oldGame = (level) => {
+            const name = getSetting('player');
+            return (
+              read(`unfinished/${level}/${name}`) ?? (level === DEFAULT_LEVEL ? read(`game/${name}`) : null)
+            );
+          };
+          const loadGame = (level) => {
+            const game = toSavedGame(read(gameKey(level)) ?? oldGame(level));
+            return game?.state.level === level ? game : null;
+          };
+          const saveGame = (game) => write(gameKey(game.state.level), game);
+
+          const getSetting = (key) => {
+            const value = read(`setting/${key}`);
+            return typeof value === 'string' ? value : null;
+          };
+          const setSetting = (key, value) => write(`setting/${key}`, value);
+
+          // Bring over scores and unfinished games from the first version, once.
+          if (kv.getItem(`${PREFIX}scores`) === null && kv.getItem(`${PREFIX}players`) === null) {
+            const copy = (key) => {
+              const value = kv.getItem(OLD_PREFIX + key);
+              if (value !== null) kv.setItem(PREFIX + key, value);
+            };
+            ['scores', 'players', 'setting/player'].forEach(copy);
+            copy(`game/${getSetting('player')}`);
+          }
+
+          const merge = (records) => {
+            const merged = new Map(scores().map((r) => [r.id, r]));
+            let changed = false;
+            for (const record of records) {
+              const here = merged.get(record.id);
+              if (here && (record.name === '' || record.name === here.name)) continue;
+              merged.set(record.id, here ? { ...here, name: record.name } : record);
+              changed = true;
+            }
+            if (changed) write('scores', [...merged.values()]);
+            return changed;
+          };
+
+          return {
+            persistent,
+            all: scores,
+            merge,
+            addScore(record) {
+              const all = scores();
+              if (!all.some((r) => r.id === record.id)) write('scores', [...all, record]);
+            },
+            top: (level, limit) => ranked(level).slice(0, limit),
+            setName: (id, name) =>
+              write(
+                'scores',
+                scores().map((r) => (r.id === id ? { ...r, name } : r)),
+              ),
+            recent: (level, limit) =>
+              scores()
+                .filter((r) => r.level === level)
+                .sort(byNewest)
+                .slice(0, limit),
+            best: (level) => ranked(level)[0]?.score ?? 0,
+            rank(id) {
+              const record = scores().find((r) => r.id === id);
+              return record ? ranked(record.level).findIndex((r) => r.id === id) + 1 : null;
+            },
+            names: () => [
+              ...new Set(
+                scores()
+                  .sort(byNewest)
+                  .map((r) => r.name)
+                  .filter(Boolean),
+              ),
+            ],
+            saveGame,
+            loadGame,
+            getSetting,
+            setSetting,
+
+            exportBackup() {
+              const backup = {
+                app: 'five-friends',
+                version: 1,
+                savedAt: new Date().toISOString(),
+                scores: scores(),
+                games: LEVEL_IDS.flatMap((level) => {
+                  const game = loadGame(level);
+                  return game ? [{ game }] : [];
+                }),
+                settings: Object.fromEntries(
+                  BACKUP_SETTINGS.flatMap((key) => {
+                    const value = getSetting(key);
+                    return value === null ? [] : [[key, value]];
+                  }),
+                ),
+              };
+              return JSON.stringify(backup, null, 1);
+            },
+
+            importBackup(text) {
+              let backup;
+              try {
+                backup = JSON.parse(text);
+              } catch {
+                return null;
+              }
+              if (!isObject(backup) || backup.app !== 'five-friends' || backup.version !== 1) return null;
+
+              const before = scores().length;
+              merge(readRecords(backup.scores));
+              const added = scores().length - before;
+
+              for (const entry of Array.isArray(backup.games) ? backup.games : []) {
+                const game = isObject(entry) ? toSavedGame(entry.game) : null;
+                if (!game) continue;
+                const here = loadGame(game.state.level);
+                const inProgress = here !== null && !here.state.over && here.state.moves > 0;
+                const continuesSameGame = here?.id === game.id && game.state.moves > here.state.moves;
+                if (!inProgress || continuesSameGame) saveGame(game);
+              }
+
+              if (isObject(backup.settings)) {
+                for (const key of BACKUP_SETTINGS) {
+                  const value = backup.settings[key];
+                  if (typeof value === 'string' && getSetting(key) === null) setSetting(key, value);
+                }
+              }
+              return added;
+            },
+          };
+        }
+
+        // ===== 8. Shared leaderboard =====
+
+        /**
+         * Shares scores between devices through one file in a private GitHub repository.
+         *
+         * Each device keeps its own copy of every score and brings it in line with the file: read, combine,
+         * write back. GitHub refuses a write if the file changed since it was read, so devices saving at the
+         * same moment cannot erase each other's scores; the later one reads again and retries.
+         *
+         * The share code is a GitHub token that can only change that repository. It must never be in the
+         * page itself, which is public. Each device is given it once and keeps it.
+         */
+
+        const ADDRESS = `https://api.github.com/repos/${SHARED_SCORES.repository}/contents/${SHARED_SCORES.file}`;
+        const TIME_LIMIT = 15_000;
+        const MAX_TRIES = 6;
+
+        class Refused extends Error {}
+
+        /** Only this kind of token can be limited to one repository, so other kinds are turned away. */
+        const looksLikeCode = (code) => /^github_pat_\w{20,240}$/.test(code);
+
+        function toBase64(text) {
+          let binary = '';
+          for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+          return btoa(binary);
+        }
+
+        const fromBase64 = (encoded) =>
+          new TextDecoder().decode(Uint8Array.from(atob(encoded.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+
+        /**
+         * What goes in the file: games with a name, limited to the best and the latest of each level so the
+         * file stays small. The order is fixed, so equal lists always give equal text.
+         */
+        function shareable(records) {
+          const kept = new Map();
+          const named = records.filter((r) => r.name !== '');
+          const byId = (a, b) => (a.id < b.id ? -1 : 1);
+          const time = (r) => Date.parse(r.finishedAt);
+          for (const level of new Set(named.map((r) => r.level))) {
+            const games = named.filter((r) => r.level === level);
+            const best = [...games].sort((a, b) => b.score - a.score || time(a) - time(b) || byId(a, b));
+            const latest = [...games].sort((a, b) => time(b) - time(a) || byId(a, b));
+            for (const list of [best, latest]) {
+              for (const record of list.slice(0, SHARED_SCORES.keepPerLevel)) kept.set(record.id, record);
+            }
+          }
+          return [...kept.values()].sort((a, b) => time(a) - time(b) || byId(a, b));
+        }
+
+        /** One score per line, so the file's history on GitHub is easy to read. */
+        const toText = (records) =>
+          records.length === 0 ? '[]\n' : `[\n${records.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`;
+
+        class SharedScores {
+          #code;
+          #status;
+          #running = null;
+          #again = false;
+          #local;
+          #onChange;
+
+          /** `onChange` is called when the status changes or scores arrive from other devices. */
+          constructor(code, local, onChange) {
+            this.#code = looksLikeCode(code) ? code : '';
+            this.#status = this.#code ? 'offline' : 'off';
+            this.#local = local;
+            this.#onChange = onChange;
+          }
+
+          get status() {
+            return this.#status;
+          }
+
+          /** Tries a new code. Returns the resulting status; a refused code is not kept. */
+          async connect(code) {
+            if (!looksLikeCode(code)) return 'refused';
+            this.#code = code;
+            await this.sync();
+            const result = this.#status;
+            if (result === 'refused') this.disconnect();
+            return result;
+          }
+
+          /** Stops sharing on this device. Scores already here stay. */
+          disconnect() {
+            this.#code = '';
+            this.#setStatus('off');
+          }
+
+          /** Brings this device and the file in line. A call during a sync makes it run once more. */
+          sync() {
+            if (!this.#code) return Promise.resolve();
+            if (this.#running) {
+              this.#again = true;
+              return this.#running;
+            }
+            this.#running = this.#run().finally(() => {
+              this.#running = null;
+            });
+            return this.#running;
+          }
+
+          async #run() {
+            do {
+              this.#again = false;
+              const code = this.#code;
+              if (!code) return;
+              this.#setStatus('busy');
+              let result = 'on';
+              try {
+                await this.#exchange(code);
+              } catch (error) {
+                result = error instanceof Refused ? 'refused' : 'offline';
+                console.warn('Scores not shared', error);
+              }
+              if (this.#code === code) this.#setStatus(result);
+            } while (this.#again);
+          }
+
+          async #exchange(code) {
+            for (let attempt = 1; ; attempt++) {
+              const { sha, records } = await this.#read(code);
+              if (this.#local.merge(records)) this.#onChange();
+              const wanted = toText(shareable(this.#local.all()));
+              if (wanted === toText(records)) return;
+              const response = await this.#request(code, {
+                method: 'PUT',
+                body: JSON.stringify({ message: 'Update scores', content: toBase64(wanted), sha }),
+              });
+              if (response.ok) return;
+              if (response.status !== 409 || attempt === MAX_TRIES)
+                throw new Error(`GitHub answered ${response.status}`);
+              // Another device saved first. Wait a random moment, so two devices do not keep colliding.
+              await new Promise((resolve) => {
+                setTimeout(resolve, 200 + Math.random() * 400 * attempt);
+              });
+            }
+          }
+
+          async #read(code) {
+            const response = await this.#request(code, {});
+            if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+            const file = await response.json();
+            const content = JSON.parse(fromBase64(file.content));
+            // Never write over a file that is not a list of scores: it may hold something worth rescuing.
+            if (!Array.isArray(content)) throw new Error('The shared file is damaged');
+            return { sha: file.sha, records: readRecords(content) };
+          }
+
+          async #request(code, options) {
+            const limit = new AbortController();
+            const timer = setTimeout(() => limit.abort(), TIME_LIMIT);
+            try {
+              const response = await fetch(ADDRESS, {
+                ...options,
+                cache: 'no-store',
+                signal: limit.signal,
+                headers: {
+                  Authorization: `Bearer ${code}`,
+                  Accept: 'application/vnd.github+json',
+                  'X-GitHub-Api-Version': '2022-11-28',
+                },
+              });
+              // A code without access to the private repository gets 404, as if it did not exist.
+              const busy =
+                response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after');
+              if ([401, 403, 404].includes(response.status) && !busy)
+                throw new Refused(`GitHub answered ${response.status}`);
+              return response;
+            } finally {
+              clearTimeout(timer);
+            }
+          }
+
+          #setStatus(status) {
+            if (status === this.#status) return;
+            this.#status = status;
+            this.#onChange();
+          }
+        }
+
+        // ===== 9. Automatic saving to a file =====
+
+        /**
+         * Keeps a file on the device up to date, in browsers that allow it (Chrome and Edge).
+         * The chosen file is remembered in IndexedDB, because localStorage can only hold text.
+         */
+
+        const DATABASE = 'five-friends';
+        const WRITE_DELAY = 800;
+        const READ_WRITE = { mode: 'readwrite' };
+
+        function inDatabase(mode, action) {
+          return new Promise((resolve, reject) => {
+            const open = indexedDB.open(DATABASE, 1);
+            open.onupgradeneeded = () => {
+              open.result.createObjectStore('files');
+            };
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+              const database = open.result;
+              const transaction = database.transaction('files', mode);
+              const request = action(transaction.objectStore('files'));
+              transaction.oncomplete = () => {
+                database.close();
+                resolve(request.result);
+              };
+              transaction.onabort = () => {
+                database.close();
+                reject(transaction.error);
+              };
+            };
+          });
+        }
+
+        class Autosave {
+          #file = null;
+          #status = 'off';
+          #timer = 0;
+          #writing = Promise.resolve();
+          #content;
+          #onFailure;
+
+          /** `content` gives the text to save. `onFailure` is called when saving stops working. */
+          constructor(content, onFailure) {
+            this.#content = content;
+            this.#onFailure = onFailure;
+          }
+
+          get supported() {
+            return 'showSaveFilePicker' in window;
+          }
+          get status() {
+            return this.#status;
+          }
+          get fileName() {
+            return this.#file?.name ?? '';
+          }
+
+          /** Finds the file chosen on an earlier visit. */
+          async resume() {
+            if (!this.supported) return;
+            try {
+              const file = await inDatabase('readonly', (files) => files.get('autosave'));
+              if (!file || this.#file) return;
+              this.#file = file;
+              this.#status = (await file.queryPermission(READ_WRITE)) === 'granted' ? 'on' : 'ask';
+              this.changed();
+            } catch (error) {
+              console.warn('Could not look up the autosave file', error);
+            }
+          }
+
+          /** Lets the player choose a file. Must be called from a tap or click. */
+          async choose(suggestedName) {
+            let file;
+            try {
+              file = await window.showSaveFilePicker({
+                id: 'five-friends',
+                suggestedName,
+                types: [{ description: 'Five Friends', accept: { 'application/json': ['.json'] } }],
+              });
+            } catch (error) {
+              if (error instanceof DOMException && error.name === 'AbortError') return; // the player cancelled
+              throw error;
+            }
+            this.#file = file;
+            this.#status = 'on';
+            await this.flush();
+            try {
+              await inDatabase('readwrite', (files) => files.put(file, 'autosave'));
+            } catch (error) {
+              console.warn('The file will have to be chosen again next time', error);
+            }
+          }
+
+          /** Asks to use the earlier file again. Must be called from a tap or click. */
+          async allow() {
+            if (!this.#file) return;
+            this.#status = (await this.#file.requestPermission(READ_WRITE)) === 'granted' ? 'on' : 'ask';
+            if (this.#status === 'on') await this.flush();
+          }
+
+          /** Stops saving. The file itself stays where it is. */
+          async stop() {
+            clearTimeout(this.#timer);
+            this.#file = null;
+            this.#status = 'off';
+            await inDatabase('readwrite', (files) => files.delete('autosave'));
+          }
+
+          /** Call after anything worth saving changes. Quick changes are written together. */
+          changed() {
+            if (this.#status !== 'on') return;
+            clearTimeout(this.#timer);
+            this.#timer = window.setTimeout(() => {
+              void this.flush();
+            }, WRITE_DELAY);
+          }
+
+          /** Writes now, after any write already under way. */
+          flush() {
+            clearTimeout(this.#timer);
+            this.#writing = this.#writing.then(() => this.#write());
+            return this.#writing;
+          }
+
+          async #write() {
+            const file = this.#file;
+            if (!file || this.#status !== 'on') return;
+            try {
+              // The browser writes to a temporary copy and swaps it in on close, so a crash cannot leave half a file.
+              const writable = await file.createWritable();
+              try {
+                await writable.write(this.#content());
+                await writable.close();
+              } catch (error) {
+                await writable.abort().catch(() => undefined);
+                throw error;
+              }
+            } catch (error) {
+              console.warn('Autosave failed', error);
+              if (this.#file !== file) return;
+              const permission = await file.queryPermission(READ_WRITE).catch(() => 'granted');
+              this.#status = permission === 'granted' ? 'failed' : 'ask';
+              this.#onFailure();
+            }
+          }
+        }
+
+        // ===== 10. Rest reminder =====
+
+        /** Counts playing time, so the game can suggest a rest. Times are in milliseconds. */
+
+        const PLAY_LIMIT = CONFIG.playMinutes * 60_000;
+        const REST = CONFIG.restMinutes * 60_000;
+        /** Longest gap still counted as continuous play, for browsers that delay timers. */
+        const LONGEST_STEP = 5_000;
+
+        /** Call regularly. Time away counts as a rest once it is long enough. */
+        function countPlay(time, now, playing) {
+          if (!playing) return time;
+          const gap = Math.max(0, now - time.last);
+          const played = gap >= REST ? 0 : time.played + Math.min(gap, LONGEST_STEP);
+          return { played, last: now };
+        }
+
+        const needsBreak = (time) => time.played >= PLAY_LIMIT;
+
+        function parsePlayTime(text, now) {
+          try {
+            const value = JSON.parse(text ?? 'null');
+            if (Number.isFinite(value?.played) && Number.isFinite(value?.last) && value.last <= now) {
+              return { played: Math.max(0, value.played), last: value.last };
+            }
+          } catch {
+            /* damaged: start again */
+          }
+          return { played: 0, last: now };
+        }
+
+        // ===== 11. Music =====
+
+        /**
+         * Original background music, composed by the program as it plays, so it never loops.
+         * Every mood is slow chords plus a melody that wanders over a scale; the numbers below make them differ.
+         */
+
+        /** In the order the arrows step through them. The first is the default. */
+        const MOOD_IDS = ['calm', 'cheerful', 'dreamy', 'rainy', 'ancient'];
+
+        const MOODS = {
+          calm: {
+            volume: 1,
+            barSeconds: 4.8,
+            chords: [
+              [41, 57, 60, 64],
+              [38, 57, 60, 65],
+              [46, 58, 62, 65],
+              [36, 55, 60, 65],
+              [41, 57, 60, 67],
+              [43, 58, 62, 65],
+              [46, 57, 62, 65],
+              [36, 55, 58, 64],
+            ],
+            strum: 0.09,
+            bass: 0.13,
+            pad: { wave: 'sine', attack: 1.5, length: 4.6, level: 0.06, overtone: 0 },
+            melody: [65, 67, 69, 72, 74, 77, 79, 81],
+            steps: 4,
+            chance: 0.6,
+            lead: { wave: 'sine', attack: 0.02, length: 2.6, level: 0.11, overtone: 0.025 },
+            ripple: null,
+            grace: 0,
+            brightness: 2200,
+            echo: { delay: 0.45, amount: 0.36 },
+            rain: 0,
+          },
+          cheerful: {
+            volume: 1.25,
+            barSeconds: 3.2,
+            chords: [
+              [48, 60, 64, 67],
+              [45, 57, 60, 64],
+              [41, 57, 60, 65],
+              [43, 59, 62, 67],
+              [48, 60, 64, 67],
+              [40, 59, 64, 67],
+              [41, 57, 60, 65],
+              [43, 55, 59, 62],
+            ],
+            strum: 0.02,
+            bass: 0.12,
+            pad: { wave: 'sine', attack: 0.3, length: 2.6, level: 0.028, overtone: 0 },
+            melody: [72, 74, 76, 79, 81, 84, 86, 88],
+            steps: 8,
+            chance: 0.5,
+            lead: { wave: 'triangle', attack: 0.008, length: 0.9, level: 0.1, overtone: 0.02 },
+            ripple: { wave: 'sine', attack: 0.008, length: 0.6, level: 0.055, overtone: 0.01 },
+            grace: 0,
+            brightness: 3200,
+            echo: { delay: 0.3, amount: 0.22 },
+            rain: 0,
+          },
+          dreamy: {
+            volume: 1.05,
+            barSeconds: 8,
+            chords: [
+              [38, 57, 61, 66, 69],
+              [43, 59, 62, 66, 69],
+              [40, 55, 59, 62, 66],
+              [45, 57, 61, 64, 71],
+            ],
+            strum: 0.35,
+            bass: 0.11,
+            pad: { wave: 'sine', attack: 2.6, length: 7.5, level: 0.05, overtone: 0.012 },
+            melody: [74, 76, 78, 81, 83, 86, 88, 90],
+            steps: 5,
+            chance: 0.55,
+            lead: { wave: 'sine', attack: 0.25, length: 4, level: 0.07, overtone: 0.018 },
+            ripple: null,
+            grace: 0,
+            brightness: 2600,
+            echo: { delay: 0.75, amount: 0.52 },
+            rain: 0,
+          },
+          rainy: {
+            volume: 1.45,
+            barSeconds: 6,
+            chords: [
+              [41, 57, 60, 64],
+              [40, 55, 59, 62],
+              [38, 53, 57, 60],
+              [36, 55, 59, 64],
+            ],
+            strum: 0.06,
+            bass: 0.12,
+            pad: { wave: 'sine', attack: 0.05, length: 4.5, level: 0.055, overtone: 0 },
+            melody: [57, 60, 62, 64, 67, 69, 72, 74],
+            steps: 6,
+            chance: 0.42,
+            lead: { wave: 'triangle', attack: 0.012, length: 2.2, level: 0.1, overtone: 0.015 },
+            ripple: null,
+            grace: 0,
+            brightness: 1500,
+            echo: { delay: 0.5, amount: 0.3 },
+            rain: 0.05,
+          },
+          ancient: {
+            volume: 1.5,
+            barSeconds: 5.6,
+            chords: [
+              [43, 50, 62],
+              [40, 52, 59],
+              [45, 52, 64],
+              [38, 50, 57],
+            ],
+            strum: 0.14,
+            bass: 0.11,
+            pad: { wave: 'triangle', attack: 0.01, length: 4, level: 0.055, overtone: 0 },
+            melody: [62, 64, 67, 69, 71, 74, 76, 79],
+            steps: 8,
+            chance: 0.42,
+            lead: { wave: 'triangle', attack: 0.004, length: 1.8, level: 0.13, overtone: 0.03 },
+            ripple: null,
+            grace: 0.3,
+            brightness: 2800,
+            echo: { delay: 0.38, amount: 0.3 },
+            rain: 0,
+          },
+        };
+
+        const VOLUME = 0.9;
+        /** How long one mood takes to fade into the next. */
+        const FADE_SECONDS = 1.2;
+
+        const frequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
+
+        function tone(ctx, out, midi, start, voice) {
+          const { wave, attack, length, level, overtone } = voice;
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscillator.type = wave;
+          oscillator.frequency.value = frequency(midi);
+          gain.gain.setValueAtTime(0, start);
+          gain.gain.linearRampToValueAtTime(level, start + attack);
+          gain.gain.setTargetAtTime(0, start + attack, length / 4);
+          oscillator.connect(gain).connect(out);
+          oscillator.start(start);
+          oscillator.stop(start + attack + length * 1.6);
+          if (overtone > 0) {
+            tone(ctx, out, midi + 12, start, {
+              wave: 'sine',
+              attack: attack / 2,
+              length: length * 0.42,
+              level: overtone,
+              overtone: 0,
+            });
+          }
+        }
+
+        /** Soft rain: filtered noise that swells and fades slowly. Returns a function that stops it. */
+        function startRain(ctx, out, level) {
+          const seconds = 7;
+          const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+          const samples = buffer.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          noise.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 900;
+          const gain = ctx.createGain();
+          gain.gain.value = level;
+          const swell = ctx.createOscillator();
+          swell.frequency.value = 0.07;
+          const depth = ctx.createGain();
+          depth.gain.value = level * 0.3;
+          swell.connect(depth).connect(gain.gain);
+          noise.connect(filter).connect(gain).connect(out);
+          noise.start();
+          swell.start();
+          return () => {
+            noise.stop();
+            swell.stop();
+          };
+        }
+
+        function createRoom(ctx, out, moodId) {
+          const mood = MOODS[moodId];
+          const door = ctx.createGain();
+          door.gain.value = mood.volume;
+          door.connect(out);
+          const input = ctx.createBiquadFilter();
+          input.type = 'lowpass';
+          input.frequency.value = mood.brightness;
+          const echo = ctx.createDelay(1);
+          echo.delayTime.value = mood.echo.delay;
+          const feedback = ctx.createGain();
+          feedback.gain.value = mood.echo.amount;
+          input.connect(door);
+          input.connect(echo).connect(feedback).connect(echo);
+          feedback.connect(door);
+          const stopRain = mood.rain > 0 ? startRain(ctx, door, mood.rain) : () => {};
+          return {
+            input,
+            leave() {
+              door.gain.setTargetAtTime(0, ctx.currentTime, FADE_SECONDS / 4);
+              setTimeout(() => {
+                stopRain();
+                feedback.disconnect(); // breaks the echo's loop, so the browser can free it
+                door.disconnect();
+              }, FADE_SECONDS * 1500);
+            },
+          };
+        }
+
+        /**
+         * Adds one bar of music and returns its length in seconds and the melody's new place in its scale.
+         * `position` is where the melody left off.
+         */
+        function scheduleBar(ctx, out, moodId, start, bar, position, random) {
+          const mood = MOODS[moodId];
+          const chord = mood.chords[bar % mood.chords.length];
+          chord.forEach((midi, i) => {
+            tone(
+              ctx,
+              out,
+              midi,
+              start + i * mood.strum,
+              i === 0 ? { ...mood.pad, level: mood.bass } : mood.pad,
+            );
+          });
+          const step = mood.barSeconds / mood.steps;
+          const upper = chord.slice(1);
+          for (let i = 0; mood.ripple && i < mood.steps; i++) {
+            // Up and back down: 0 1 2 1 0 1 2 1
+            const turn = 2 * (upper.length - 1);
+            const place = i % turn;
+            tone(ctx, out, upper[Math.min(place, turn - place)], start + i * step, mood.ripple);
+          }
+
+          const seconds = mood.barSeconds;
+          if (bar % 4 === 3) return { seconds, position }; // every fourth bar rests, to leave room to breathe
+          const top = mood.melody.length - 1;
+          for (let i = 0; i < mood.steps; i++) {
+            if (random() > mood.chance) continue;
+            const before = position;
+            position = Math.min(top, Math.max(0, position + Math.floor(random() * 5) - 2));
+            const when = start + i * step + random() * 0.05;
+            const hasGrace = before !== position && random() < mood.grace;
+            if (hasGrace)
+              tone(ctx, out, mood.melody[before], when, {
+                ...mood.lead,
+                length: 0.3,
+                level: mood.lead.level * 0.5,
+              });
+            tone(ctx, out, mood.melody[position], hasGrace ? when + 0.09 : when, mood.lead);
+          }
+          return { seconds, position };
+        }
+
+        /**
+         * Browsers only allow sound after the person has clicked or pressed a key, so `wake` must be
+         * called from such an event. It is safe to call every time.
+         */
+        class Music {
+          context = null;
+          master = null;
+          room = null;
+          nextBar = 0;
+          bar = 0;
+          position = 3;
+          wanted;
+          mood;
+
+          constructor(on, mood) {
+            this.wanted = on;
+            this.mood = mood;
+            document.addEventListener('visibilitychange', () => this.update());
+            window.setInterval(() => this.fill(), 1000);
+          }
+
+          setPlaying(on) {
+            this.wanted = on;
+            this.update();
+          }
+
+          /** Fades from the current mood into another one. */
+          setMood(mood) {
+            if (mood === this.mood) return;
+            this.mood = mood;
+            this.bar = 0;
+            this.position = 3;
+            if (!this.context || !this.master) return;
+            this.room?.leave(); // notes already queued fade out with it
+            this.room = createRoom(this.context, this.master, mood);
+            this.nextBar = this.context.currentTime + 0.3;
+            this.fill();
+          }
+
+          wake() {
+            if (!this.wanted) return;
+            if (!this.context) {
+              try {
+                this.context = new AudioContext();
+              } catch {
+                return; // no audio device: the game works silently
+              }
+              this.master = this.context.createGain();
+              this.master.gain.value = 0;
+              this.master.connect(this.context.destination);
+              this.room = createRoom(this.context, this.master, this.mood);
+              this.nextBar = this.context.currentTime + 0.1;
+            }
+            if (this.context.state !== 'running') this.update();
+            else if (this.master.gain.value === 0) this.update();
+          }
+
+          update() {
+            const { context, master } = this;
+            if (!context || !master) return;
+            const play = this.wanted && !document.hidden;
+            const now = context.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setTargetAtTime(play ? VOLUME : 0, now, play ? 0.8 : 0.12);
+            if (play) {
+              void context.resume().then(
+                () => this.fill(),
+                () => undefined,
+              );
+            } else {
+              window.setTimeout(() => {
+                if (!this.wanted || document.hidden) void context.suspend();
+              }, 600);
+            }
+          }
+
+          /** Keeps a few seconds of music queued ahead. */
+          fill() {
+            const { context, room } = this;
+            if (!context || !room || context.state !== 'running') return;
+            this.nextBar = Math.max(this.nextBar, context.currentTime + 0.05);
+            while (this.nextBar < context.currentTime + 3) {
+              const { seconds, position } = scheduleBar(
+                context,
+                room.input,
+                this.mood,
+                this.nextBar,
+                this.bar++,
+                this.position,
+                Math.random,
+              );
+              this.position = position;
+              this.nextBar += seconds;
+            }
+          }
+        }
+
+        // ===== 12. The screen =====
+
+        /** The screen: draws the game, animates each turn and reads taps, clicks and arrow keys. */
+
+        const LEADERBOARD_SIZE = 10;
+
+        function byId(id) {
+          const element = document.getElementById(id);
+          if (!element) throw new Error(`Missing element: ${id}`);
+          return element;
+        }
+
+        /** Creates an element. Text is set as text, never as HTML, so names cannot inject markup. */
+        function make(tag, className = '', text = '') {
+          const element = document.createElement(tag);
+          if (className) element.className = className;
+          if (text) element.textContent = text;
+          return element;
+        }
+
+        function makeButton(text, className, onClick) {
+          const button = make('button', className, text);
+          button.type = 'button';
+          button.addEventListener('click', onClick);
+          return button;
+        }
+
+        const sleep = (ms) =>
+          new Promise((resolve) => {
+            setTimeout(resolve, ms);
+          });
+
+        function openStorage() {
+          try {
+            return window.localStorage; // some browsers throw here when storage is blocked
+          } catch {
+            return null;
+          }
+        }
+
+        const store = createStore(openStorage(), () => autosave.changed());
+        const autosave = new Autosave(
+          () => store.exportBackup(),
+          () => showMessage(text().autosaveFailed(autosave.fileName)),
+        );
+        const shared = new SharedScores(store.getSetting('share-code') ?? '', store, showSharedChange);
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        const boardElement = byId('board');
+        const dialog = byId('dialog');
+        const message = byId('message');
+
+        let language = 'zh';
+        let pictures = SET_IDS[0];
+        let level = DEFAULT_LEVEL;
+        let musicOn = true;
+        let mood = MOOD_IDS[0];
+        /** The name last given for the leaderboard, offered again next time. */
+        let lastName = '';
+
+        /** Reads the settings at the start, and again after a backup is loaded. */
+        function readSettings() {
+          language = store.getSetting('language') === 'en' ? 'en' : 'zh';
+          const savedPictures = store.getSetting('pictures');
+          // The animal faces were a set of their own before they became the only animals.
+          pictures =
+            savedPictures === 'faces'
+              ? 'animals'
+              : (SET_IDS.find((id) => id === savedPictures) ?? SET_IDS[0]);
+          const savedLevel = store.getSetting('level');
+          level = isLevel(savedLevel) ? savedLevel : DEFAULT_LEVEL;
+          musicOn = store.getSetting('music') !== 'off';
+          mood = MOOD_IDS.find((id) => id === store.getSetting('mood')) ?? MOOD_IDS[0];
+          lastName = store.getSetting('player') ?? '';
+        }
+        readSettings();
+
+        /** True on a new device, until the first settings box is closed. */
+        let starting = store.getSetting('level') === null;
+
+        const music = new Music(musicOn, mood);
+        const freshGame = () => ({ id: newId(), state: newGame(Math.random, level) });
+        let game = freshGame();
+        /** What the screen shows. It trails the real state while a turn is being animated. */
+        let shown = [...game.state.board];
+        let shownScore = 0;
+        let selected = null;
+        let busy = false;
+        let messageTimer = 0;
+        /** False while a name must be chosen, so Escape cannot skip it. */
+        let canDismissDialog = true;
+        /** Redraws the open box when shared scores arrive, if it shows any. */
+        let refreshDialog = null;
+
+        const text = () => STRINGS[language];
+        const kindName = (kind) => text().kinds[pictures][kind];
+
+        // ---------- Drawing ----------
+
+        function makePiece(kind) {
+          const piece = make('span', 'piece');
+          const picture = make('img');
+          picture.src = CREATURES[pictures][kind];
+          picture.alt = '';
+          picture.draggable = false;
+          piece.append(picture);
+          return piece;
+        }
+
+        const cells = Array.from({ length: SIZE * SIZE }, (_, cell) => {
+          const button = makeButton('', 'cell', () => {
+            void tapCell(cell);
+          });
+          button.tabIndex = cell === 0 ? 0 : -1; // Tab reaches the board once; arrow keys move within it
+          boardElement.append(button);
+          return button;
+        });
+
+        function drawCell(cell) {
+          const kind = shown[cell] ?? null;
+          const row = Math.floor(cell / SIZE) + 1;
+          const col = (cell % SIZE) + 1;
+          const element = cells[cell];
+          element.replaceChildren(...(kind === null ? [] : [makePiece(kind)]));
+          element.setAttribute(
+            'aria-label',
+            kind === null ? text().emptyCell(row, col) : text().pieceCell(row, col, kindName(kind)),
+          );
+        }
+
+        function drawSelection() {
+          cells.forEach((element, cell) => {
+            element.classList.toggle('selected', cell === selected);
+            element.setAttribute('aria-pressed', String(cell === selected));
+          });
+        }
+
+        function drawScore() {
+          byId('score').textContent = String(shownScore);
+          byId('best').textContent = String(Math.max(store.best(level), shownScore));
+        }
+
+        function drawNext() {
+          const holder = byId('next');
+          holder.replaceChildren(...game.state.next.map(makePiece));
+          holder.setAttribute('role', 'img');
+          holder.setAttribute('aria-label', game.state.next.map(kindName).join(', '));
+        }
+
+        function drawLabels() {
+          const t = text();
+          document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+          document.title = t.title;
+          boardElement.setAttribute('aria-label', t.board);
+          byId('restart').textContent = t.restart;
+          byId('next-label').textContent = `${t.levels[level]} · ${t.next}`;
+          byId('score-label').textContent = t.score;
+          byId('best-label').textContent = t.best;
+          byId('settings').textContent = t.settings;
+          byId('music-player').setAttribute('aria-label', t.music);
+          byId('music').textContent = musicOn ? `♪ ${t.moods[mood]}` : t.musicOff;
+          byId('music').setAttribute('aria-label', `${t.music}: ${t.moods[mood]}`);
+          byId('music').setAttribute('aria-pressed', String(musicOn));
+          byId('music-previous').setAttribute('aria-label', t.previousMood);
+          byId('music-next').setAttribute('aria-label', t.nextMood);
+          byId('leaderboard').textContent = t.leaderboard;
+        }
+
+        function drawAll() {
+          drawLabels();
+          shown.forEach((_, cell) => drawCell(cell));
+          drawSelection();
+          drawScore();
+          drawNext();
+        }
+
+        function showMessage(words) {
+          message.textContent = words;
+          message.classList.add('visible');
+          clearTimeout(messageTimer);
+          messageTimer = window.setTimeout(() => message.classList.remove('visible'), 1800);
+        }
+
+        // ---------- Animation ----------
+
+        async function animateMove(path, kind) {
+          const from = path[0];
+          const to = path[path.length - 1];
+          shown[from] = null;
+          drawCell(from);
+          if (!reducedMotion.matches) {
+            const piece = makePiece(kind);
+            piece.classList.add('moving');
+            const first = cells[from];
+            piece.style.width = `${first.offsetWidth * 0.92}px`;
+            piece.style.height = `${first.offsetHeight * 0.92}px`;
+            boardElement.append(piece);
+            const duration = Math.min(60 * (path.length - 1), 480);
+            piece.animate(
+              path.map((cell) => {
+                const element = cells[cell];
+                const x = element.offsetLeft + element.offsetWidth * 0.04;
+                const y = element.offsetTop + element.offsetHeight * 0.04;
+                return { left: '0', top: '0', transform: `translate(${x}px, ${y}px)` };
+              }),
+              { duration, fill: 'both' },
+            );
+            await sleep(duration);
+            piece.remove();
+          }
+          shown[to] = kind;
+          drawCell(to);
+        }
+
+        async function animateEvent(event) {
+          switch (event.type) {
+            case 'move':
+              return animateMove(event.path, event.kind);
+            case 'spawn':
+              for (const { cell, kind } of event.pieces) {
+                shown[cell] = kind;
+                drawCell(cell);
+                cells[cell].firstElementChild?.classList.add('arriving');
+              }
+              drawNext();
+              return sleep(260);
+            case 'clear': {
+              for (const cell of event.cells) cells[cell].firstElementChild?.classList.add('clearing');
+              showPoints(event.cells, event.points);
+              shownScore += event.points;
+              drawScore();
+              await sleep(430);
+              for (const cell of event.cells) {
+                shown[cell] = null;
+                drawCell(cell);
+              }
+              return;
+            }
+            case 'over':
+              return sleep(500);
+          }
+        }
+
+        /** Floats "+10" over the middle of the cleared pieces. */
+        function showPoints(cleared, points) {
+          const average = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+          const label = make('span', 'points', `+${points}`);
+          label.style.left = `${average(cleared.map((c) => cells[c].offsetLeft + cells[c].offsetWidth / 2))}px`;
+          label.style.top = `${average(cleared.map((c) => cells[c].offsetTop + cells[c].offsetHeight / 2))}px`;
+          boardElement.append(label);
+          setTimeout(() => label.remove(), 900);
+        }
+
+        // ---------- Playing ----------
+
+        async function tapCell(cell) {
+          if (busy) return;
+          if (game.state.over) {
+            finishGame();
+            return;
+          }
+          if (shown[cell] !== null) {
+            selected = selected === cell ? null : cell;
+            drawSelection();
+            return;
+          }
+          if (selected === null) return;
+
+          const from = selected;
+          const result = playMove(game.state, from, cell, Math.random);
+          if (!result) {
+            showMessage(text().noPath);
+            const element = cells[from];
+            element.classList.remove('blocked');
+            void element.offsetWidth; // restarts the shake if it is already running
+            element.classList.add('blocked');
+            setTimeout(() => element.classList.remove('blocked'), 350);
+            return;
+          }
+
+          busy = true;
+          selected = null;
+          drawSelection();
+          const previousBest = store.best(level);
+          // Save before animating, so closing the page mid-turn loses nothing.
+          game = { id: game.id, state: result.state };
+          store.saveGame(game);
+          if (game.state.over) recordScore();
+          try {
+            for (const event of result.events) await animateEvent(event);
+          } finally {
+            busy = false;
+          }
+          if (game.state.over) finishGame(game.state.score > previousBest);
+        }
+
+        /** Saves the score at once, without a name, so closing the page cannot lose it. */
+        function recordScore() {
+          if (game.state.score === 0) return;
+          store.addScore({
+            id: game.id,
+            name: '',
+            level: game.state.level,
+            score: game.state.score,
+            finishedAt: new Date().toISOString(),
+          });
+        }
+
+        function show(next) {
+          game = next;
+          shown = [...game.state.board];
+          shownScore = game.state.score;
+          selected = null;
+          store.saveGame(game);
+          drawAll();
+        }
+
+        const startNewGame = () => show(freshGame());
+
+        function restart() {
+          if (busy) return;
+          if (game.state.over || game.state.moves === 0) {
+            startNewGame();
+            return;
+          }
+          const t = text();
+          openDialog([
+            make('h2', '', t.restartTitle),
+            make('p', '', t.restartText),
+            actions(
+              makeButton(t.cancel, 'button quiet', closeDialog),
+              makeButton(t.restartConfirm, 'button', () => {
+                recordScore();
+                const { id } = game;
+                closeDialog();
+                startNewGame();
+                askName(id, closeDialog);
+              }),
+            ),
+          ]);
+        }
+
+        // ---------- Dialogs ----------
+
+        function actions(...buttons) {
+          const row = make('div', 'actions');
+          row.append(...buttons);
+          return row;
+        }
+
+        function openDialog(content, dismissible = true) {
+          canDismissDialog = dismissible;
+          refreshDialog = null;
+          dialog.replaceChildren(...content);
+          const title = content.find((element) => element.tagName === 'H2');
+          if (title) {
+            title.id = 'dialog-title';
+            dialog.setAttribute('aria-labelledby', title.id);
+          }
+          if (!dialog.open) dialog.showModal();
+        }
+
+        const closeDialog = () => dialog.close();
+
+        dialog.addEventListener('close', () => {
+          if (!starting) return;
+          starting = false;
+          store.setSetting('level', level); // marks this device as no longer new
+        });
+        dialog.addEventListener('cancel', (event) => {
+          if (!canDismissDialog) event.preventDefault();
+        });
+
+        function scoreTable(records, numbered) {
+          const t = text();
+          if (records.length === 0) return make('p', '', t.noScores);
+          const dates = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          });
+          const table = make('table');
+          const head = table.createTHead().insertRow();
+          const heading = (words, className = '') => {
+            const th = make('th', className, words);
+            th.scope = 'col';
+            head.append(th);
+          };
+          if (numbered) heading('#');
+          heading(t.player);
+          heading(t.score, 'number');
+          heading(t.date, 'number');
+          const body = table.createTBody();
+          records.forEach((record, index) => {
+            const row = body.insertRow();
+            if (record.id === game.id) row.className = 'current';
+            if (numbered) row.append(make('td', '', String(index + 1)));
+            row.append(
+              make('td', 'name', record.name || '—'),
+              make('td', 'number', String(record.score)),
+              make('td', 'number', dates.format(new Date(record.finishedAt))),
+            );
+          });
+          const wrap = make('div', 'table-wrap');
+          wrap.append(table);
+          return wrap;
+        }
+
+        /** A row of buttons of which one is chosen. */
+        function choiceRow(options, chosen, label, onChoose) {
+          const row = make('div', 'tabs');
+          row.append(
+            ...options.map((option) => {
+              const button = makeButton(label(option), 'button quiet', () => onChoose(option));
+              button.setAttribute('aria-pressed', String(option === chosen));
+              return button;
+            }),
+          );
+          return row;
+        }
+
+        function showLeaderboard(view = 'top', shownLevel = level) {
+          if (busy) return;
+          const t = text();
+          const viewNames = { top: t.top10, recent: t.recent };
+          openDialog([
+            make('h2', '', t.leaderboard),
+            choiceRow(
+              LEVEL_IDS,
+              shownLevel,
+              (id) => t.levels[id],
+              (id) => showLeaderboard(view, id),
+            ),
+            choiceRow(
+              ['top', 'recent'],
+              view,
+              (id) => viewNames[id],
+              (id) => showLeaderboard(id, shownLevel),
+            ),
+            view === 'top'
+              ? scoreTable(store.top(shownLevel, LEADERBOARD_SIZE), true)
+              : scoreTable(store.recent(shownLevel, 50), false),
+            sharedStatus(),
+            actions(makeButton(t.close, 'button', closeDialog)),
+          ]);
+          refreshDialog = () => showLeaderboard(view, shownLevel);
+        }
+
+        /** A small line about sharing, or nothing on a device that does not share. */
+        function sharedStatus() {
+          const { status } = shared;
+          return make('p', 'detail', status === 'off' ? '' : text().shared[status]);
+        }
+
+        function showSharedChange() {
+          if (!busy) drawScore();
+          if (dialog.open) refreshDialog?.();
+        }
+
+        /** After the last move: asks for a name if the score made the leaderboard, then shows the result. */
+        function finishGame(isNewBest = false) {
+          askName(game.id, () => showGameOver(isNewBest));
+        }
+
+        /** Asks who made a leaderboard score. Goes straight on if it did not make it or already has a name. */
+        function askName(id, next) {
+          const place = store.rank(id);
+          const record =
+            place !== null && place <= LEADERBOARD_SIZE
+              ? store.top(level, LEADERBOARD_SIZE).find((r) => r.id === id)
+              : undefined;
+          if (!record || record.name) {
+            next();
+            return;
+          }
+          const t = text();
+          const save = (name) => {
+            lastName = name;
+            store.setSetting('player', name);
+            store.setName(id, name);
+            void shared.sync();
+            next();
+          };
+
+          const form = make('form', 'name-form');
+          const input = make('input');
+          input.value = lastName;
+          input.placeholder = t.nameHint;
+          input.setAttribute('aria-label', t.nameHint);
+          input.maxLength = 20;
+          input.autocomplete = 'off';
+          const submit = make('button', 'button', t.nameSave);
+          submit.type = 'submit';
+          form.append(input, submit);
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const name = cleanName(input.value);
+            if (name) save(name);
+            else input.focus();
+          });
+
+          const others = make('div', 'names');
+          others.append(
+            ...store
+              .names()
+              .filter((name) => name !== lastName)
+              .slice(0, 5)
+              .map((name) => makeButton(name, 'button quiet', () => save(name))),
+          );
+
+          const content = [
+            make('h2', '', t.nameTitle(place)),
+            make('p', 'final', String(record.score)),
+            others,
+            form,
+          ];
+          if (!store.persistent) content.push(make('p', 'warning', t.notSaved));
+          content.push(actions(makeButton(t.nameSkip, 'button quiet', next)));
+          openDialog(content);
+        }
+
+        function showGameOver(isNewBest = false) {
+          const t = text();
+          const rank = store.rank(game.id);
+          const content = [
+            make('h2', '', `${t.gameOver} · ${t.levels[level]}`),
+            make('p', 'final', String(game.state.score)),
+          ];
+          const remarks = [isNewBest ? t.newBest : '', rank === null ? '' : t.rank(rank)].filter(Boolean);
+          if (remarks.length > 0) content.push(make('p', '', remarks.join(' · ')));
+          content.push(
+            scoreTable(store.top(level, LEADERBOARD_SIZE), true),
+            actions(
+              makeButton(t.playAgain, 'button', () => {
+                closeDialog();
+                startNewGame();
+              }),
+            ),
+          );
+          openDialog(content);
+        }
+
+        function switchLanguage() {
+          if (busy) return;
+          language = language === 'zh' ? 'en' : 'zh';
+          store.setSetting('language', language);
+          drawAll();
+        }
+
+        /**
+         * Also the first thing a new player sees, with the game's name and a start button.
+         * `note` reports the result of the last action, for example a loaded backup.
+         */
+        function showSettings(note = '') {
+          if (busy) return;
+          const t = text();
+          const { kindCount, piecesPerTurn } = LEVELS[level];
+          const levels = choiceRow(
+            LEVEL_IDS,
+            level,
+            (id) => t.levels[id],
+            (id) => {
+              level = id;
+              store.setSetting('level', id);
+              openGame();
+              showSettings();
+            },
+          );
+
+          const choices = make('div', 'sets');
+          for (const id of SET_IDS) {
+            const button = makeButton('', 'set', () => {
+              pictures = id;
+              store.setSetting('pictures', id);
+              drawAll();
+              showSettings();
+            });
+            button.setAttribute('aria-pressed', String(id === pictures));
+            const row = make('span', 'set-pictures');
+            for (const image of CREATURES[id]) {
+              const picture = make('img');
+              picture.src = image;
+              picture.alt = '';
+              row.append(picture);
+            }
+            button.append(make('span', '', t.sets[id]), row);
+            choices.append(button);
+          }
+
+          // Folded away, because they are rarely needed; they stay open while in use.
+          const isOpen = (name) => dialog.open && dialog.querySelector(`details.${name}`)?.open === true;
+          const sharing = make('details', 'sharing');
+          sharing.open = isOpen('sharing');
+          sharing.append(make('summary', '', t.sharing), ...sharingControls());
+          const saving = make('details', 'saving');
+          saving.open = note !== '' || isOpen('saving');
+          saving.append(make('summary', '', t.saving), ...savingControls(note));
+
+          const content = [
+            make('h2', '', starting ? t.title : t.settings),
+            make('h3', '', t.level),
+            levels,
+            make('p', 'detail', t.levelDetail(kindCount, piecesPerTurn)),
+            make('h3', '', t.pictures),
+            choices,
+            sharing,
+            saving,
+          ];
+          if (!store.persistent) content.push(make('p', 'warning', t.notSaved));
+          content.push(
+            actions(
+              makeButton(t.language, 'button quiet', () => {
+                switchLanguage();
+                showSettings();
+              }),
+              makeButton(starting ? t.start : t.close, 'button', closeDialog),
+            ),
+          );
+          const scrolled = dialog.open ? dialog.scrollTop : 0;
+          openDialog(content);
+          dialog.scrollTop = scrolled; // stay at the button that was just used
+          // While the share code is being typed, a redraw would lose it.
+          if (shared.status !== 'off' && shared.status !== 'refused')
+            refreshDialog = () => showSettings(note);
+        }
+
+        // ---------- Sharing scores ----------
+
+        function sharingControls() {
+          const t = text();
+          if (shared.status !== 'off' && shared.status !== 'refused') {
+            const stop = make('div', 'actions-row');
+            stop.append(
+              makeButton(t.shareStop, 'button quiet', () => {
+                shared.disconnect();
+                store.setSetting('share-code', '');
+                showSettings();
+              }),
+            );
+            return [sharedStatus(), stop];
+          }
+          const hint = make('p', 'detail', shared.status === 'refused' ? t.shared.refused : t.shareHint);
+          hint.setAttribute('role', 'status');
+          const form = make('form', 'name-form');
+          const input = make('input');
+          input.placeholder = t.shareCode;
+          input.setAttribute('aria-label', t.shareCode);
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          const submit = make('button', 'button', t.shareConnect);
+          submit.type = 'submit';
+          form.append(input, submit);
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const code = input.value.trim();
+            if (!code || submit.disabled) return;
+            submit.disabled = true;
+            hint.textContent = t.shared.busy;
+            void shared.connect(code).then((status) => {
+              submit.disabled = false;
+              if (status === 'refused') {
+                hint.textContent = t.shareWrong;
+                return;
+              }
+              store.setSetting('share-code', code);
+              if (form.isConnected) showSettings();
+            });
+          });
+          return [hint, form];
+        }
+
+        // ---------- Saving to a file ----------
+
+        function backupName() {
+          const now = new Date();
+          const two = (n) => String(n).padStart(2, '0');
+          return `${text().title}-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.json`;
+        }
+
+        /** Hands the backup to the browser as a download, which every major browser supports. */
+        function downloadBackup() {
+          const address = URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' }));
+          const link = make('a');
+          link.href = address;
+          link.download = backupName();
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(address), 60_000); // some browsers read it after the click
+        }
+
+        /** Lets the player pick a backup, loads it, and passes on a sentence saying what happened. */
+        function chooseBackup(onResult) {
+          const input = make('input');
+          input.type = 'file';
+          input.accept = '.json,application/json';
+          input.hidden = true;
+          input.addEventListener('cancel', () => input.remove());
+          input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            input.remove();
+            if (!file) return;
+            file
+              .text()
+              .catch(() => '')
+              .then((content) => {
+                const added = store.importBackup(content);
+                if (added !== null) {
+                  readSettings();
+                  music.setMood(mood);
+                  music.setPlaying(musicOn);
+                  openGame();
+                }
+                onResult(added === null ? text().notBackup : text().restored(added));
+                if (added) void shared.sync();
+              });
+          });
+          document.body.append(input); // Safari ignores a file input that is not on the page
+          input.click();
+        }
+
+        function savingControls(note) {
+          const t = text();
+          const refresh = (work) => {
+            work.then(
+              () => showSettings(),
+              (error) => {
+                console.warn('Autosave file refused', error);
+                showSettings(t.autosaveError);
+              },
+            );
+          };
+          const files = make('div', 'actions-row');
+          files.append(
+            makeButton(t.backup, 'button quiet', downloadBackup),
+            makeButton(t.restore, 'button quiet', () => chooseBackup(showSettings)),
+          );
+          const result = make('p', 'warning', note);
+          result.setAttribute('role', 'status');
+
+          if (!autosave.supported) return [files, result, make('p', 'detail', t.autosaveUnsupported)];
+          const auto = make('div', 'actions-row');
+          const stop = makeButton(t.stopSaving, 'button quiet', () => refresh(autosave.stop()));
+          const { status, fileName } = autosave;
+          if (status === 'off') {
+            auto.append(makeButton(t.autosave, 'button quiet', () => refresh(autosave.choose(backupName()))));
+          } else if (status === 'on') {
+            auto.append(stop);
+          } else {
+            auto.append(
+              makeButton(status === 'ask' ? t.allow : t.tryAgain, 'button', () => refresh(autosave.allow())),
+              stop,
+            );
+          }
+          const words = {
+            off: t.autosaveOff,
+            on: t.autosaveOn(fileName),
+            ask: t.autosaveAsk(fileName),
+            failed: t.autosaveFailed(fileName),
+          }[status];
+          return [files, result, make('p', 'detail', words), auto];
+        }
+
+        /** On a later visit the browser may want permission again, which needs a tap. */
+        async function resumeAutosave() {
+          await autosave.resume();
+          if (autosave.status !== 'ask' || dialog.open) return;
+          const t = text();
+          openDialog([
+            make('h2', '', t.autosave),
+            make('p', '', t.autosaveAsk(autosave.fileName)),
+            actions(
+              makeButton(t.notNow, 'button quiet', closeDialog),
+              makeButton(t.allow, 'button', () => {
+                void autosave.allow().catch(console.warn).then(closeDialog);
+              }),
+            ),
+          ]);
+        }
+
+        // ---------- Rest reminder ----------
+
+        const IDLE_LIMIT = 60_000;
+        let playTime = parsePlayTime(store.getSetting('playtime'), Date.now());
+        let lastInput = 0;
+
+        function checkBreak() {
+          const now = Date.now();
+          const playing = !document.hidden && now - lastInput < IDLE_LIMIT;
+          playTime = countPlay(playTime, now, playing);
+          if (playing) store.setSetting('playtime', JSON.stringify(playTime));
+          if (needsBreak(playTime) && !busy && !dialog.open) showBreak();
+        }
+
+        function showBreak() {
+          const t = text();
+          const end = Date.now() + CONFIG.restMinutes * 60_000;
+          const words = make('p', '', t.breakText(CONFIG.playMinutes));
+          const clock = make('p', 'final');
+          const button = makeButton(t.breakSkip, 'button quiet', () => {
+            clearInterval(timer);
+            playTime = { played: 0, last: Date.now() };
+            store.setSetting('playtime', JSON.stringify(playTime));
+            music.setPlaying(musicOn);
+            closeDialog();
+          });
+          const draw = () => {
+            const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+            clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+            if (left > 0) return;
+            clearInterval(timer);
+            words.textContent = t.breakDone;
+            button.textContent = t.breakContinue;
+            button.className = 'button';
+          };
+          const timer = window.setInterval(draw, 500);
+          draw();
+          music.setPlaying(false);
+          openDialog([make('h2', '', t.breakTitle), words, clock, actions(button)], false);
+        }
+
+        /** Resumes the unfinished game on the current level, or starts a new one. */
+        function openGame() {
+          const saved = store.loadGame(level);
+          if (saved && !saved.state.over) show(saved);
+          else startNewGame();
+        }
+
+        // ---------- Start ----------
+
+        boardElement.addEventListener('keydown', (event) => {
+          const current = cells.indexOf(document.activeElement);
+          if (current === -1) return;
+          const row = Math.floor(current / SIZE);
+          const col = current % SIZE;
+          const target = {
+            ArrowUp: row > 0 ? current - SIZE : null,
+            ArrowDown: row < SIZE - 1 ? current + SIZE : null,
+            ArrowLeft: col > 0 ? current - 1 : null,
+            ArrowRight: col < SIZE - 1 ? current + 1 : null,
+          };
+          if (!(event.key in target)) return;
+          event.preventDefault();
+          const next = target[event.key];
+          if (next === null || next === undefined) return;
+          cells[current].tabIndex = -1;
+          cells[next].tabIndex = 0;
+          cells[next].focus();
+        });
+
+        byId('restart').addEventListener('click', restart);
+        byId('leaderboard').addEventListener('click', () => {
+          showLeaderboard();
+          void shared.sync();
+        });
+        byId('settings').addEventListener('click', () => showSettings());
+        function setMusic(on, newMood) {
+          musicOn = on;
+          mood = newMood;
+          store.setSetting('music', on ? 'on' : 'off');
+          store.setSetting('mood', newMood);
+          music.setMood(newMood);
+          music.setPlaying(on);
+          drawLabels();
+        }
+        /** The arrows also turn the music on, because someone choosing music wants to hear it. */
+        function stepMood(by) {
+          const index = MOOD_IDS.indexOf(mood) + by + MOOD_IDS.length;
+          setMusic(true, MOOD_IDS[index % MOOD_IDS.length]);
+        }
+        byId('music').addEventListener('click', () => setMusic(!musicOn, mood));
+        byId('music-previous').addEventListener('click', () => stepMood(-1));
+        byId('music-next').addEventListener('click', () => stepMood(1));
+        for (const type of ['click', 'keydown']) {
+          window.addEventListener(type, () => {
+            lastInput = Date.now();
+            music.wake();
+          });
+        }
+        window.setInterval(checkBreak, 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) void autosave.flush();
+          else void shared.sync();
+        });
+        window.addEventListener('online', () => {
+          void shared.sync();
+        });
+
+        openGame();
+        if (starting) showSettings();
+        void resumeAutosave();
+        void shared.sync();
+      })();
+    </script>
+  </body>
 </html>
