@@ -313,7 +313,7 @@
         font-size: 26px;
       }
       dialog h3 {
-        margin: 18px 0 8px;
+        margin: 14px 0 6px;
         font-size: 19px;
       }
       dialog p {
@@ -353,7 +353,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        margin-top: 18px;
+        margin-top: 10px;
       }
       .actions .button {
         flex: 1 1 auto;
@@ -426,8 +426,8 @@
       }
       .set {
         display: grid;
-        gap: 2px;
-        padding: 5px 10px;
+        gap: 1px;
+        padding: 3px 10px;
         border: 3px solid transparent;
         border-radius: 14px;
         background: var(--cell);
@@ -558,16 +558,21 @@
        *  1. Numbers that shape the game
        *  2. Wording, in Chinese and English
        *  3. Pictures: drawing helpers
-       *  4. Pictures: nature spirits
-       *  5. Pictures: pixel creatures (image data)
-       *  6. Pictures: animals, fruit and vegetables
-       *  7. Rules
-       *  8. Scores saved on this device
-       *  9. Shared leaderboard
-       * 10. Automatic saving to a file
-       * 11. Rest reminder
-       * 12. Music
-       * 13. The screen
+       *  4. Pictures: the paper cut style
+       *  5. Pictures: nature spirits
+       *  6. Pictures: animals
+       *  7. Pictures: fruit and vegetables
+       *  8. Pictures: pixel creatures (image data)
+       *  9. Pictures: all sets
+       * 10. Rules
+       * 11. Scores saved on this device
+       * 12. Public text store
+       * 13. Shared leaderboard
+       * 14. Play count
+       * 15. Automatic saving to a file
+       * 16. Rest reminder
+       * 17. Music
+       * 18. The screen
        */
       (function () {
         'use strict';
@@ -602,14 +607,26 @@
         const DEFAULT_LEVEL = 'classic';
         const isLevel = (value) => LEVEL_IDS.some((id) => id === value);
 
-        /** Where shared scores are kept; see shared.ts. */
-        const SHARED_SCORES = {
+        /** Where shared lists are kept; see textstore.ts. */
+        const TEXT_STORE = {
           address: 'https://textdb.online',
+          /** Milliseconds between saving and checking that nobody else saved at the same moment. */
+          checkDelay: 400,
+        };
+
+        const SHARED_SCORES = {
           key: 'five-friends-e25d54a8d9e5fa4fcd764bc3',
           /** The best and the latest games kept on each level. */
           keepPerLevel: 50,
-          /** Milliseconds between saving and checking that nobody else saved at the same moment. */
-          checkDelay: 400,
+        };
+
+        const PLAY_COUNT = {
+          key: 'five-friends-plays-c0d08f79bccff9ffca432f20',
+          /** How long a game stays in the shared list. It is collected every day, but that may fail for a while. */
+          keepDays: 30,
+          /** Seals network addresses. The matching private key is a secret of the collecting repository. */
+          publicKey:
+            'mF-MvcDqQt-U0SyP1Nd3i8um1wfVslGuM6HXKHPzTcNSQm8Jz8QJYFyRFmyCkglvzkkY2IfqhTC_8WuPOaYW4YHvZ17J15vAgj2sr4bjTkny4Pk0mFey0F6eDv2C07YOxTrCwGgm8OY9hEGwZ8QtnsaYR0HksjFsGj-8izcKJjV594S1trrtxXwXkTxbrBmLjXqUH8Sp-8W9Cz5xf-w8QB6NJYMlViM61dpw9oLwP0wnpRd5nEecwImAgQIcYa1Qf_j_yayOlTn2fJphktRm7JhTak4E17IwJZd3QQYW-EHlUhvHgyq43sDhAY9DkHuDRqT-PWHUsnBrgj3ENfjMFQ',
         };
 
         // ===== 2. Wording, in Chinese and English =====
@@ -672,6 +689,7 @@
           level: 'Difficulty',
           levels: { easy: 'Easy', normal: 'Normal', classic: 'Classic', hard: 'Hard' },
           levelDetail: (kinds, perTurn) => `${kinds} kinds · ${perTurn} new each turn`,
+          counting: 'Counts games played, with network address (IP).',
           sharedOffline: 'Could not connect. Your scores are safe and will be shared later.',
           saving: 'Backup',
           backup: 'Save a backup',
@@ -770,6 +788,7 @@
           level: '难度',
           levels: { easy: '轻松', normal: '普通', classic: '经典', hard: '挑战' },
           levelDetail: (kinds, perTurn) => `${kinds} 种图案 · 每次新增 ${perTurn} 个`,
+          counting: '游戏会统计游玩次数和所用的网络地址（IP）。',
           sharedOffline: '暂时连不上网络。得分已存好，以后会自动共享。',
           saving: '备份',
           backup: '保存备份',
@@ -808,14 +827,15 @@
         /** Draws a shape and its mirror image, so left and right always match. */
         const both = (shape) => `${shape}<g transform="matrix(-1 0 0 1 100 0)">${shape}</g>`;
 
-        // ===== 4. Pictures: nature spirits =====
+        // ===== 4. Pictures: the paper cut style =====
 
         /**
-         * Nature spirits in a paper cut style: flat layers of colored paper, no outline.
-         * Same canvas rules as creatures.ts: 100×100, centred on x = 50, facing forward, one ground line.
+         * The paper cut style shared by the nature spirits, animals, fruit and vegetables: flat layers of
+         * colored paper, no outline. Every picture uses a 100×100 canvas, is centred on x = 50, faces forward
+         * and stands on one ground line. Backgrounds are transparent.
          */
 
-        /** Order: star, sprout, ember, raindrop, blossom, moon, cloud. */
+        /** Order: yellow, green, orange, blue, pink, purple, white. Every drawn set uses these seven. */
         const PAPERS = [
           { main: '#f2c23a', light: '#fde79a', dark: '#d99a1c' },
           { main: '#69b35c', light: '#b5df9b', dark: '#468f42' },
@@ -823,7 +843,7 @@
           { main: '#559bd8', light: '#aad6f5', dark: '#3576b8' },
           { main: '#f08fb0', light: '#fcc9d9', dark: '#d9658f' },
           { main: '#8d75c4', light: '#c3b3e8', dark: '#6a51a5' },
-          // A white cloud would vanish on the pale board, so this one is a grey rain cloud.
+          // Pure white would vanish on the pale board without an outline, so white things are light grey.
           { main: '#a9b1bd', light: '#eef2f7', dark: '#6f7a8b' },
         ];
 
@@ -845,6 +865,26 @@
             })
             .join('')}Z`;
         }
+
+        /** Two round eyes with a glint. */
+        const eyes = (y, gap) =>
+          both(ellipse(50 - gap, y, 3.7, 4.3, DARK) + ellipse(50 - gap + 1.2, y - 1.5, 1.3, 1.3, '#fff'));
+        const cheeks = (y, gap, width = 4.4) =>
+          both(ellipse(50 - gap, y, width, 2.8, '#ef6a6a', 'opacity=".42"'));
+        const smile = (y, depth = 5, width = 4.5) =>
+          line(`M${50 - width} ${y}Q50 ${y + depth} ${50 + width} ${y}`, 2.3);
+
+        function paperCut(paper, { body, behind = '', front, feet = paper.dark }) {
+          const shade = `<g clip-path="url(#b)">${ellipse(50, 103, 50, 25, paper.dark, 'opacity=".55"')}${ellipse(34, 24, 30, 18, paper.light, 'opacity=".55"')}</g>`;
+          return (
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="b"><path d="${body}"/></clipPath></defs>` +
+            `<g stroke-linejoin="round" stroke-linecap="round">${both(ellipse(38, 91, 8, 4, feet))}${behind}${path(body, paper.main)}${shade}${front}</g></svg>`
+          );
+        }
+
+        // ===== 5. Pictures: nature spirits =====
+
+        /** Nature spirits: star, sprout, ember, raindrop, blossom, moon and cloud, in the style of paper.ts. */
 
         const STAR = softShape(
           Array.from({ length: 10 }, (_, i) => {
@@ -878,7 +918,7 @@
           const x = 50 - gap;
           if (kind === 0) return both(line(`M${x - 4.5} ${y + 2}Q${x} ${y - 5} ${x + 4.5} ${y + 2}`, 2.6)); // beaming
           if (kind === 5) return both(line(`M${x - 4.5} ${y - 1}Q${x} ${y + 5} ${x + 4.5} ${y - 1}`, 2.6)); // asleep
-          return both(ellipse(x, y, 3.7, 4.3, DARK) + ellipse(x + 1.2, y - 1.5, 1.3, 1.3, '#fff'));
+          return eyes(y, gap);
         }
 
         function mouth(kind, y) {
@@ -894,17 +934,14 @@
             case 5:
               return ellipse(50, y + 9, 2.2, 2.6, DARK);
             default:
-              return line(`M45.5 ${y + 7}Q50 ${y + (kind === 6 ? 13 : 12)} 54.5 ${y + 7}`, 2.3);
+              return smile(y + 7, kind === 6 ? 6 : 5);
           }
         }
 
         function spiritFace(kind) {
           const y = EYE_HEIGHTS[kind];
           const gap = kind === 4 ? 9 : 12;
-          const cheeks = both(
-            ellipse(42 - gap, y + 6.5, kind === 4 ? 3 : 4.4, 2.8, '#ef6a6a', 'opacity=".42"'),
-          );
-          return cheeks + spiritEyes(kind, y, gap) + mouth(kind, y);
+          return cheeks(y + 6.5, gap + 8, kind === 4 ? 3 : 4.4) + spiritEyes(kind, y, gap) + mouth(kind, y);
         }
 
         /** Paper pieces glued on top of the body. */
@@ -936,20 +973,231 @@
 
         function spirit(kind) {
           const paper = PAPERS[kind];
-          const body = BODIES[kind];
-          const feet = both(ellipse(38, 91, 8, 4, paper.dark));
           const leaves =
             kind === 1
               ? both(path('M50 30Q31 3 10 13Q17 36 50 30Z', paper.dark)) + line('M50 36V27', 3.4, paper.dark)
               : '';
-          const layers = `<g clip-path="url(#b)">${ellipse(50, 103, 50, 25, paper.dark, 'opacity=".55"')}${ellipse(34, 24, 30, 18, paper.light, 'opacity=".55"')}</g>`;
-          return (
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="b"><path d="${body}"/></clipPath></defs>` +
-            `<g stroke-linejoin="round" stroke-linecap="round">${feet}${leaves}${path(body, paper.main)}${layers}${details(kind, paper)}${spiritFace(kind)}</g></svg>`
-          );
+          return paperCut(paper, {
+            body: BODIES[kind],
+            behind: leaves,
+            front: details(kind, paper) + spiritFace(kind),
+          });
         }
 
-        // ===== 5. Pictures: pixel creatures (image data) =====
+        // ===== 6. Pictures: animals =====
+
+        /** Animals: chick, frog, fox, penguin, rabbit, owl and panda, in the style of paper.ts. */
+
+        const ROUND = 'M50 27C72 27 86 42 86 60C86 79 71 90 50 90C29 90 14 79 14 60C14 42 28 27 50 27Z';
+        const FROG =
+          'M50 36C56 36 59 34 60 30C62 20 80 20 82 32C83 38 88 48 88 62C88 80 72 90 50 90C28 90 12 80 12 62C12 48 17 38 18 32C20 20 38 20 40 30C41 34 44 36 50 36Z';
+        const CREAM = '#fff6e3';
+        const BEAK = '#f0932b';
+        const BLACK = '#45434a';
+
+        const beak = (y) =>
+          path(`M43.5 ${y}Q50 ${y - 4.5} 56.5 ${y}Q53 ${y + 7.5} 50 ${y + 8}Q47 ${y + 7.5} 43.5 ${y}Z`, BEAK);
+        const nose = (y, color = DARK) => ellipse(50, y, 3.6, 2.6, color);
+
+        function animal(kind) {
+          const paper = PAPERS[kind];
+          const { main, light, dark } = paper;
+          /** Small wings that lie against the sides. */
+          const wings = both(path('M15 55Q30 58 27 77Q17 74 14 62Z', dark, 'opacity=".75"'));
+          switch (kind) {
+            case 0:
+              return paperCut(paper, {
+                // chick
+                body: ROUND,
+                feet: BEAK,
+                behind: path(
+                  'M50 32Q33 24 36 13Q45 15 47 21Q45 10 50 6Q55 10 53 21Q55 15 64 13Q67 24 50 32Z',
+                  dark,
+                ),
+                front: wings + cheeks(66, 23) + eyes(57, 14) + beak(64),
+              });
+            case 1:
+              return paperCut(paper, {
+                // frog
+                body: FROG,
+                front:
+                  ellipse(50, 80, 21, 12, light, 'opacity=".6"') +
+                  both(
+                    ellipse(29, 34, 8.2, 8.2, '#fff') +
+                      ellipse(30, 35, 4.4, 5, DARK) +
+                      ellipse(31.4, 33.2, 1.5, 1.5, '#fff'),
+                  ) +
+                  cheeks(60, 26) +
+                  smile(57, 13, 13),
+              });
+            case 2:
+              return paperCut(paper, {
+                // fox
+                body: ROUND,
+                feet: '#6b4030',
+                behind: both(
+                  path('M17 52Q10 20 19 9Q36 14 46 32Z', main) +
+                    path('M23 36Q19 22 22 18Q31 22 36 31Z', '#6b4030'),
+                ),
+                front:
+                  both(path('M50 58Q38 55 14 62C15 79 30 90 50 90Z', CREAM)) +
+                  cheeks(68, 24) +
+                  eyes(56, 15) +
+                  nose(64) +
+                  smile(69),
+              });
+            case 3:
+              return paperCut(paper, {
+                // penguin
+                body: ROUND,
+                feet: BEAK,
+                behind: path('M50 32Q39 25 41 14Q48 16 50 22Q53 14 60 15Q61 25 50 32Z', dark),
+                front:
+                  both(path('M50 47C44 39 26 41 25 56C24 74 34 86 50 86Z', '#f7fbff')) +
+                  cheeks(67, 19) +
+                  eyes(58, 12) +
+                  beak(65) +
+                  both(path('M14 56Q25 63 21 81Q12 73 14 56Z', dark)),
+              });
+            case 4:
+              return paperCut(paper, {
+                // rabbit
+                body: ROUND,
+                behind: both(
+                  path('M27 40C18 22 23 4 33 5C44 6 47 24 45 38Z', main) +
+                    path('M32 33C26 22 28 12 33 12C39 13 41 24 40 33Z', light),
+                ),
+                front:
+                  ellipse(50, 70, 13, 9.5, CREAM, 'opacity=".85"') +
+                  cheeks(67, 23) +
+                  eyes(57, 14) +
+                  nose(65, '#c2476c') +
+                  smile(69.5),
+              });
+            case 5:
+              return paperCut(paper, {
+                // owl
+                body: ROUND,
+                feet: BEAK,
+                behind: both(path('M17 54Q9 27 17 12Q33 18 46 31Z', dark)),
+                front:
+                  both(
+                    ellipse(35.5, 53, 14.5, 14.5, CREAM) +
+                      ellipse(37, 53, 5.6, 6.4, DARK) +
+                      ellipse(38.8, 50.6, 1.9, 1.9, '#fff'),
+                  ) +
+                  beak(61) +
+                  both(line('M38 76Q41 80 44 76', 2.4, light)) +
+                  line('M47 82Q50 86 53 82', 2.4, light) +
+                  both(path('M14 58Q28 63 25 82Q14 76 14 58Z', dark)),
+              });
+            default:
+              return paperCut(
+                { main: '#f7f5f0', light: '#ffffff', dark: '#9aa1ad' },
+                {
+                  // panda
+                  body: ROUND,
+                  feet: BLACK,
+                  behind: both(ellipse(24, 31, 12.5, 12.5, BLACK)),
+                  front:
+                    both(
+                      `<ellipse cx="34.5" cy="57" rx="9" ry="11" fill="${BLACK}" transform="rotate(28 34.5 57)"/>` +
+                        ellipse(36, 56, 3.8, 4.4, '#fff') +
+                        ellipse(36.6, 56.6, 2.4, 2.9, DARK),
+                    ) +
+                    cheeks(70, 24) +
+                    nose(66) +
+                    smile(70.5),
+                },
+              );
+          }
+        }
+
+        // ===== 7. Pictures: fruit and vegetables =====
+
+        /** Fruit and vegetables: lemon, pear, pumpkin, blueberry, peach, aubergine and garlic, in the style of paper.ts. */
+
+        /** Garlic skin is lilac rather than the grey used for other white things, which made it look like metal. */
+        const GARLIC = { main: '#d6c3d4', light: '#fbf5fa', dark: '#a487a8' };
+        const GREEN = '#69b35c';
+        const DEEP_GREEN = '#468f42';
+        const STEM = path('M46.5 30Q45 17 49 9L55.5 11Q53 19 54 30Z', '#8f6b45');
+        /** A leaf that points right, with its lower half in shadow. */
+        const LEAF =
+          path('M53 17Q63 3 81 9Q74 26 53 17Z', GREEN) + path('M53 17Q68 17 81 9Q74 26 53 17Z', DEEP_GREEN);
+
+        const OUTLINES = [
+          'M50 14Q57 15 58 21C77 26 85 41 85 57C85 76 71 90 50 90C29 90 15 76 15 57C15 41 23 26 42 21Q43 15 50 14Z',
+          'M50 21C65 21 67 34 71 44C75 54 84 59 84 71C84 84 70 90 50 90C30 90 16 84 16 71C16 59 25 54 29 44C33 34 35 21 50 21Z',
+          'M50 29C57 25 66 26 70 31C83 32 91 45 91 60C91 77 81 90 68 89C62 91 56 90 50 90C44 90 38 91 32 89C19 90 9 77 9 60C9 45 17 32 30 31C34 26 43 25 50 29Z',
+          'M50 23C74 23 86 39 86 57C86 77 71 90 50 90C29 90 14 77 14 57C14 39 26 23 50 23Z',
+          'M50 26C62 16 87 27 87 53C87 75 69 88 50 90C31 88 13 75 13 53C13 27 38 16 50 26Z',
+          'M50 19C70 19 78 39 81 59C83 79 70 90 50 90C30 90 17 79 19 59C22 39 30 19 50 19Z',
+          'M45 8Q50 5 55 8C54 24 65 31 71 36C82 44 87 54 86 66C85 82 70 90 50 90C30 90 15 82 14 66C13 54 18 44 29 36C35 31 46 24 45 8Z',
+        ];
+
+        function garden(kind) {
+          const paper = kind === 6 ? GARLIC : PAPERS[kind];
+          const { light, dark } = paper;
+          const face = (y = 60) => cheeks(y + 7, 21) + eyes(y, 13) + smile(y + 7);
+          const pieces = [
+            {
+              behind: LEAF,
+              front: [
+                [28, 47],
+                [70, 40],
+                [76, 54],
+                [24, 62],
+              ]
+                .map(([x, y]) => ellipse(x, y, 1.7, 1.7, dark, 'opacity=".6"'))
+                .join(''),
+            },
+            { behind: STEM + LEAF },
+            {
+              behind: STEM + LEAF,
+              front: both(
+                path(
+                  'M34 29C20 38 20 80 35 90C28 91 20 88 15 80C6 66 8 44 20 34Q27 29 34 29Z',
+                  dark,
+                  'opacity=".5"',
+                ),
+              ),
+            },
+            {
+              front:
+                path(
+                  'M50 40L38 41.5L35.5 32L28 27L38 23L42 15L50 20L58 15L62 23L72 27L64.5 32L62 41.5Z',
+                  dark,
+                ) + ellipse(50, 30, 8.5, 5, '#2a5c93'),
+            },
+            {
+              behind: both(
+                path('M50 27Q32 3 13 13Q22 34 50 27Z', GREEN) +
+                  path('M50 27Q32 20 13 13Q22 34 50 27Z', DEEP_GREEN),
+              ),
+              front: path('M50 26Q59 36 53 49Q53 36 50 26Z', dark, 'opacity=".7"'),
+            },
+            {
+              front:
+                path('M50 40L40 33L25 41Q25 22 44 18L46 7Q50 5 54 7L56 18Q75 22 75 41L60 33Z', GREEN) +
+                path('M50 40L40 33L25 41Q25 34 29 28Q40 24 50 32Q60 24 71 28Q75 34 75 41L60 33Z', DEEP_GREEN),
+            },
+            {
+              front:
+                both(
+                  path(
+                    'M44 26C41 38 24 46 27 66C28 78 34 86 42 90C24 89 14 80 14 66C13 54 18 44 29 36Q40 31 44 26Z',
+                    dark,
+                    'opacity=".38"',
+                  ),
+                ) + line('M50 14V24', 2.4, light),
+            },
+          ];
+          const { behind = '', front = '' } = pieces[kind];
+          return paperCut(paper, { body: OUTLINES[kind], behind, front: front + face(kind === 3 ? 62 : 60) });
+        }
+
+        // ===== 8. Pictures: pixel creatures (image data) =====
 
         /**
          * Picture data for the two sets of pixel creatures: small PNG files written as text, one per line.
@@ -991,197 +1239,14 @@
           ],
         };
 
-        // ===== 6. Pictures: animals, fruit and vegetables =====
+        // ===== 9. Pictures: all sets =====
 
-        /** The first set is the default. */
+        /** The picture sets. Names are in strings.ts; the first set is the default. */
+
         const SET_IDS = ['critters', 'companions', 'spirits', 'animals', 'garden'];
 
-        /** Order matters: yellow, green, orange, blue, pink, purple, white. Names are in strings.ts. */
-        const COLORS = [
-          { main: '#f4c93c', light: '#fdf0b8', line: '#8a6410' },
-          { main: '#58a85c', light: '#d3ecc4', line: '#24592c' },
-          { main: '#ea8436', light: '#fdeedd', line: '#8a4010' },
-          { main: '#4d8fd0', light: '#f4f9fd', line: '#1f4c7c' },
-          { main: '#f196b6', light: '#fde3ec', line: '#99405f' },
-          { main: '#8a69bd', light: '#e6dbf5', line: '#482d73' },
-          { main: '#fcfaf3', light: '#ffffff', line: '#4a4a48' },
-        ];
-
-        const INK = '#2c2a28';
-
-        const plain = 'stroke="none"';
-
-        function eyes(y, gap, r = 4.4) {
-          return both(
-            ellipse(50 - gap, y, r, r * 1.12, INK, plain) +
-              ellipse(50 - gap + 1.4, y - 1.8, r * 0.34, r * 0.34, '#fff', plain),
-          );
-        }
-        const cheeks = (y, gap) => both(ellipse(50 - gap, y, 4.6, 3, '#f0736a', `${plain} opacity="0.45"`));
-        const smile = (y, w = 5) =>
-          `<path d="M${50 - w} ${y}Q50 ${y + w} ${50 + w} ${y}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
-        const beak = (y) =>
-          path(`M44 ${y}Q50 ${y - 4} 56 ${y}Q53 ${y + 7} 50 ${y + 7.5}Q47 ${y + 7} 44 ${y}Z`, '#f0932b');
-
-        const svg = (line, body) =>
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="${line}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
-
-        /** Ears, tufts and similar: whatever sits behind the head. `top` is where the head begins. */
-        function behindHead(kind, c, top) {
-          const y = (n) => top + n;
-          switch (kind) {
-            case 0: // chick: three-feather tuft
-              return path(
-                `M50 ${y(6)}Q36 ${y(-4)} 39 ${y(-12)}Q46 ${y(-10)} 47 ${y(-5)}Q46 ${y(-15)} 50 ${y(-18)}Q54 ${y(-15)} 53 ${y(-5)}Q54 ${y(-10)} 61 ${y(-12)}Q64 ${y(-4)} 50 ${y(6)}Z`,
-                c.main,
-              );
-            case 1: // frog: raised eyes
-              return both(ellipse(31, y(5), 12, 12, c.main));
-            case 2: // fox: pointed ears
-              return both(
-                path(`M20 ${y(24)}Q16 ${y(-4)} 22 ${y(-14)}Q36 ${y(-8)} 44 ${y(6)}Z`, c.main) +
-                  path(`M25 ${y(10)}Q23 ${y(-2)} 25 ${y(-6)}Q32 ${y(-2)} 36 ${y(5)}Z`, '#5b3320', plain),
-              );
-            case 3: // penguin: two small head feathers
-              return path(
-                `M50 ${y(6)}Q40 ${y(-2)} 43 ${y(-11)}Q49 ${y(-9)} 50 ${y(-3)}Q53 ${y(-11)} 59 ${y(-10)}Q59 ${y(-1)} 50 ${y(6)}Z`,
-                c.main,
-              );
-            case 4: // rabbit: long upright ears
-              return both(ellipse(36, y(-1), 8.5, 18.5, c.main) + ellipse(36, y(-1), 4, 12, c.light, plain));
-            case 5: // owl: ear tufts
-              return both(path(`M19 ${y(22)}Q14 ${y(2)} 17 ${y(-9)}Q32 ${y(-5)} 43 ${y(4)}Z`, c.main));
-            default: // panda: round ears
-              return both(ellipse(26, y(6), 11, 11, '#3b3a3a'));
-          }
-        }
-
-        /** Face markings, eyes and mouth. `y` is the height of the eyes. */
-        function face(kind, c, y) {
-          switch (kind) {
-            case 0:
-              return cheeks(y + 9, 23) + eyes(y, 14) + beak(y + 6);
-            case 1:
-              return (
-                both(
-                  ellipse(31, y - 21, 7.5, 7.5, '#fff', plain) +
-                    ellipse(31, y - 20, 4.2, 4.8, INK, plain) +
-                    ellipse(32.4, y - 22, 1.4, 1.4, '#fff', plain),
-                ) +
-                cheeks(y + 6, 24) +
-                smile(y + 3, 13)
-              );
-            case 2:
-              return (
-                both(
-                  path(`M50 ${y - 1}Q38 ${y - 3} 24 ${y + 5}Q28 ${y + 19} 50 ${y + 20}Z`, c.light, plain),
-                ) +
-                eyes(y, 15) +
-                ellipse(50, y + 7, 4, 2.9, INK, plain) +
-                smile(y + 11.5, 4.5)
-              );
-            case 3:
-              return (
-                both(ellipse(39, y + 4, 14, 15, c.light, plain)) +
-                cheeks(y + 10, 21) +
-                eyes(y + 1, 12) +
-                beak(y + 7)
-              );
-            case 4:
-              return (
-                cheeks(y + 9, 22) +
-                eyes(y, 14) +
-                ellipse(50, y + 6, 3, 2.2, '#b4405f', plain) +
-                smile(y + 9.5, 4.5)
-              );
-            case 5:
-              return (
-                both(
-                  ellipse(37, y + 1, 12.5, 12.5, '#fffdf4') +
-                    ellipse(38, y + 1, 5.6, 6.2, INK, plain) +
-                    ellipse(39.8, y - 1.4, 1.8, 1.8, '#fff', plain),
-                ) + beak(y + 9)
-              );
-            default:
-              return (
-                both(
-                  `<ellipse cx="36" cy="${y + 1}" rx="8" ry="10" fill="#3b3a3a" stroke="none" transform="rotate(24 36 ${y + 1})"/>` +
-                    ellipse(37.4, y, 3.4, 3.8, '#fff', plain) +
-                    ellipse(38, y + 0.4, 2, 2.4, INK, plain),
-                ) +
-                cheeks(y + 12, 23) +
-                ellipse(50, y + 8, 3.6, 2.6, INK, plain) +
-                smile(y + 11.5, 4.5)
-              );
-          }
-        }
-
-        function animal(kind) {
-          const c = COLORS[kind];
-          return svg(
-            c.line,
-            behindHead(kind, c, 22) +
-              path(
-                'M50 22C75 22 90 38 90 59C90 80 74 94 50 94C26 94 10 80 10 59C10 38 25 22 50 22Z',
-                c.main,
-              ) +
-              `<g transform="translate(50 56) scale(1.22) translate(-50 -56)">${face(kind, c, kind === 1 ? 54 : 51)}</g>`,
-          );
-        }
-
-        const LEAF = '#69a84f';
-
-        function garden(kind) {
-          const c = COLORS[kind];
-          const leaf = (d) => path(d, LEAF);
-          const stem = path('M47 24Q46 14 50 8L55 10Q53 16 54 24Z', '#8a6a42');
-          const shapes = [
-            // lemon
-            path(
-              'M50 14Q56 15 57 21C76 26 84 40 84 56C84 74 72 89 50 89C28 89 16 74 16 56C16 40 24 26 43 21Q44 15 50 14Z',
-              c.main,
-            ) + leaf('M52 15Q62 3 76 9Q70 21 52 15Z'),
-            // pear
-            stem +
-              leaf('M54 14Q64 4 76 10Q70 22 54 14Z') +
-              path(
-                'M50 20C65 20 67 33 70 43C74 53 83 58 83 70C83 83 69 89 50 89C31 89 17 83 17 70C17 58 26 53 30 43C33 33 35 20 50 20Z',
-                c.main,
-              ),
-            // pumpkin
-            stem + both(ellipse(30, 58, 18, 30, c.main)) + ellipse(50, 58, 21, 31, c.main),
-            // blueberry
-            path('M50 22C74 22 85 38 85 56C85 76 71 89 50 89C29 89 15 76 15 56C15 38 26 22 50 22Z', c.main) +
-              path('M50 30L39 31L36 20L44 21L50 12L56 21L64 20L61 31Z', '#2f6399'),
-            // peach
-            leaf('M50 20Q34 4 18 13Q28 27 50 20Z') +
-              leaf('M50 20Q66 4 82 13Q72 27 50 20Z') +
-              path(
-                'M50 25C62 15 86 26 86 52C86 74 68 86 50 89C32 86 14 74 14 52C14 26 38 15 50 25Z',
-                c.main,
-              ) +
-              `<path d="M50 25Q55 31 52 38" fill="none"/>`,
-            // aubergine
-            path('M50 18C70 18 78 38 80 58C82 78 69 89 50 89C31 89 18 78 20 58C22 38 30 18 50 18Z', c.main) +
-              leaf('M50 34L41 28L28 34Q28 20 46 16L47 7L54 7L54 16Q72 20 72 34L59 28Z'),
-            // garlic
-            path(
-              'M46 8L54 8Q53 24 64 32C80 42 86 52 85 65C84 81 70 89 50 89C30 89 16 81 15 65C14 52 20 42 36 32Q47 24 46 8Z',
-              c.main,
-            ) + both('<path d="M42 34Q26 46 28 58" fill="none" opacity="0.4"/>'),
-          ];
-          return svg(
-            c.line,
-            both(ellipse(37, 89.5, 9, 4.5, c.line)) +
-              shapes[kind] +
-              cheeks(69, 21) +
-              eyes(60, 13) +
-              smile(67),
-          );
-        }
-
         const drawn = (draw) =>
-          COLORS.map((_, kind) => `data:image/svg+xml,${encodeURIComponent(draw(kind))}`);
+          PAPERS.map((_, kind) => `data:image/svg+xml,${encodeURIComponent(draw(kind))}`);
         const pixels = (pictures) => pictures.map((picture) => `data:image/png;base64,${picture}`);
 
         /** Image addresses for each set, in kind order. */
@@ -1193,7 +1258,7 @@
           garden: drawn(garden),
         };
 
-        // ===== 7. Rules =====
+        // ===== 10. Rules =====
 
         /**
          * The rules, with no knowledge of the screen or storage.
@@ -1355,7 +1420,7 @@
           return { state: { level: state.level, board, next, score, moves: state.moves + 1, over }, events };
         }
 
-        // ===== 8. Scores saved on this device =====
+        // ===== 11. Scores saved on this device =====
 
         /**
          * Saves scores and unfinished games on this device, and packs them into a backup.
@@ -1636,23 +1701,74 @@
           };
         }
 
-        // ===== 9. Shared leaderboard =====
+        // ===== 12. Public text store =====
 
         /**
-         * Shares scores between all devices through one piece of text on textdb.online, a free text store
-         * that needs no account or password.
+         * Reads and writes text on textdb.online, a free store that needs no account or password.
          *
-         * Each device keeps its own copy of every score and brings it in line with the shared text: read,
-         * combine, write back, then read again to check. If two devices write at the same moment, the check
-         * shows the loser that its scores are missing and it adds them again; whatever slips through goes out
-         * with its next sync. The store deletes text that nobody opened for 30 days; the next device to play
-         * simply puts everything back.
-         *
-         * Anyone who knows the address can read or change the scores. That was a deliberate choice.
+         * Anyone who knows a text's key can read or change it, and the keys are in this page, so nothing
+         * private may be stored there in readable form. The store deletes text that nobody opened for 30 days.
          */
 
         const TIME_LIMIT = 15_000;
         const MAX_TRIES = 6;
+
+        async function request(address, options = {}) {
+          const limit = new AbortController();
+          const timer = setTimeout(() => limit.abort(), TIME_LIMIT);
+          try {
+            const response = await fetch(address, { ...options, cache: 'no-store', signal: limit.signal });
+            if (!response.ok) throw new Error(`The text store answered ${response.status}`);
+            return await response.text();
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        /**
+         * Brings a shared list up to date. `combine` gets the text as it is and returns it as it should be.
+         *
+         * The store cannot tell a device that another one saved in the meantime. So after writing, the text is
+         * read again: if two devices wrote at the same moment, the loser sees its part missing and adds it once
+         * more. Whatever slips through goes out with the next update.
+         */
+        async function updateList(key, combine) {
+          for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
+            const text = await request(`${TEXT_STORE.address}/${key}`);
+            const wanted = await combine(text);
+            if (wanted === (text || '[]')) return;
+            const answer = JSON.parse(
+              await request(`${TEXT_STORE.address}/update`, {
+                method: 'POST',
+                body: new URLSearchParams({ key, value: wanted }),
+              }),
+            );
+            if (answer.status !== 1) throw new Error('The text store refused the text');
+            // Wait a random moment before checking, so two devices do not keep overwriting each other.
+            await new Promise((resolve) => {
+              setTimeout(resolve, TEXT_STORE.checkDelay * (1 + Math.random() * attempt));
+            });
+          }
+          throw new Error('Other devices kept saving at the same time');
+        }
+
+        /** The network address this device is seen with, and its country, as the store's own server reports them. */
+        async function networkAddress() {
+          const text = await request(`${TEXT_STORE.address}/cdn-cgi/trace`);
+          const value = (name) => new RegExp(`^${name}=(.*)$`, 'm').exec(text)?.[1] ?? '';
+          return { ip: value('ip'), country: value('loc') };
+        }
+
+        // ===== 13. Shared leaderboard =====
+
+        /**
+         * Shares scores between all devices through one public text; see textstore.ts.
+         *
+         * Each device keeps its own copy of every score and brings it in line with the shared text. If the
+         * store has deleted the text, the next device to play simply puts everything back.
+         *
+         * Anyone who knows the address can read or change the scores. That was a deliberate choice.
+         */
 
         /**
          * What is shared: games with a name, limited to the best and the latest of each level so the text
@@ -1679,18 +1795,6 @@
             return readRecords(JSON.parse(text));
           } catch {
             return []; // empty or damaged: every device has its own copy, so it can be written anew
-          }
-        }
-
-        async function request(address, options = {}) {
-          const limit = new AbortController();
-          const timer = setTimeout(() => limit.abort(), TIME_LIMIT);
-          try {
-            const response = await fetch(address, { ...options, cache: 'no-store', signal: limit.signal });
-            if (!response.ok) throw new Error(`The score store answered ${response.status}`);
-            return await response.text();
-          } finally {
-            clearTimeout(timer);
           }
         }
 
@@ -1727,34 +1831,16 @@
             do {
               this.#again = false;
               try {
-                await this.#exchange();
+                await updateList(SHARED_SCORES.key, (text) => {
+                  if (this.#local.merge(readShared(text))) this.#onChange();
+                  return JSON.stringify(shareable(this.#local.all()));
+                });
                 this.#setStatus('on');
               } catch (error) {
                 console.warn('Scores not shared yet', error);
                 this.#setStatus('offline');
               }
             } while (this.#again);
-          }
-
-          async #exchange() {
-            for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-              const records = readShared(await request(`${SHARED_SCORES.address}/${SHARED_SCORES.key}`));
-              if (this.#local.merge(records)) this.#onChange();
-              const wanted = JSON.stringify(shareable(this.#local.all()));
-              if (wanted === JSON.stringify(records)) return;
-              const answer = JSON.parse(
-                await request(`${SHARED_SCORES.address}/update`, {
-                  method: 'POST',
-                  body: new URLSearchParams({ key: SHARED_SCORES.key, value: wanted }),
-                }),
-              );
-              if (answer.status !== 1) throw new Error('The score store refused the scores');
-              // Wait a random moment before checking, so two devices do not keep overwriting each other.
-              await new Promise((resolve) => {
-                setTimeout(resolve, SHARED_SCORES.checkDelay * (1 + Math.random() * attempt));
-              });
-            }
-            throw new Error('Other devices kept saving at the same time');
           }
 
           #setStatus(status) {
@@ -1764,7 +1850,126 @@
           }
         }
 
-        // ===== 10. Automatic saving to a file =====
+        // ===== 14. Play count =====
+
+        /**
+         * Counts how many games are played and from which network address (IP).
+         *
+         * A game counts once, from its first move. The list goes through a text that anyone can read, so the
+         * address is sealed with a public key before it leaves the device: only the matching private key,
+         * which is not in this page, can open it. A job in a private repository collects the list every day.
+         */
+
+        const isPlay = (value) => {
+          if (typeof value !== 'object' || value === null) return false;
+          const { id, at, level, sealed } = value;
+          return (
+            typeof id === 'string' &&
+            id.length > 0 &&
+            id.length <= 64 &&
+            isLevel(level) &&
+            typeof at === 'string' &&
+            at.length <= 30 &&
+            !Number.isNaN(Date.parse(at)) &&
+            (sealed === null || (typeof sealed === 'string' && sealed.length <= 400))
+          );
+        };
+
+        function readPlays(text) {
+          try {
+            const list = JSON.parse(text ?? '[]');
+            return Array.isArray(list)
+              ? list.filter(isPlay).map(({ id, at, level, sealed }) => ({ id, at, level, sealed }))
+              : [];
+          } catch {
+            return [];
+          }
+        }
+
+        /** Each game once, without old ones, which have long been collected. Equal lists give equal order. */
+        function latest(plays) {
+          const byId = new Map(plays.map((play) => [play.id, play]));
+          const oldest = Date.now() - PLAY_COUNT.keepDays * 24 * 60 * 60 * 1000;
+          return [...byId.values()]
+            .filter((play) => Date.parse(play.at) >= oldest)
+            .sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1))
+            .slice(-300);
+        }
+
+        async function seal(secret) {
+          const method = { name: 'RSA-OAEP', hash: 'SHA-256' };
+          const key = await crypto.subtle.importKey(
+            'jwk',
+            { kty: 'RSA', n: PLAY_COUNT.publicKey, e: 'AQAB' },
+            method,
+            false,
+            ['encrypt'],
+          );
+          const sealed = await crypto.subtle.encrypt(
+            method,
+            key,
+            new TextEncoder().encode(JSON.stringify(secret)),
+          );
+          return btoa(String.fromCharCode(...new Uint8Array(sealed)));
+        }
+
+        class PlayCounter {
+          #last = Promise.resolve();
+          #settings;
+
+          constructor(settings) {
+            this.#settings = settings;
+          }
+
+          /** Call after any move; only the first one of a game counts. */
+          record(id, level) {
+            const own = this.#own();
+            if (own.some((play) => play.id === id)) return;
+            this.#save([...own, { id, at: new Date().toISOString(), level, sealed: null }]);
+            void this.sync();
+          }
+
+          /** Sends what is not in the shared list yet. Without a connection it waits for the next call. */
+          sync() {
+            this.#last = this.#last
+              .then(() => this.#send())
+              .catch((error) => console.warn('Plays not counted yet', error));
+            return this.#last;
+          }
+
+          async #send() {
+            if (this.#own().length === 0) return;
+            await updateList(PLAY_COUNT.key, async (text) => {
+              await this.#sealNew();
+              return JSON.stringify(
+                latest([...this.#own().filter((play) => play.sealed !== null), ...readPlays(text)]),
+              );
+            });
+          }
+
+          async #sealNew() {
+            const waiting = new Set(
+              this.#own()
+                .filter((play) => play.sealed === null)
+                .map((play) => play.id),
+            );
+            if (waiting.size === 0) return;
+            // Not every browser can seal in a file opened from disk; the game still counts then, without an address.
+            const sealed = await networkAddress()
+              .then(seal)
+              .catch(() => '');
+            this.#save(this.#own().map((play) => (waiting.has(play.id) ? { ...play, sealed } : play)));
+          }
+
+          #own() {
+            return latest(readPlays(this.#settings.getSetting('plays')));
+          }
+          #save(plays) {
+            this.#settings.setSetting('plays', JSON.stringify(plays));
+          }
+        }
+
+        // ===== 15. Automatic saving to a file =====
 
         /**
          * Keeps a file on the device up to date, in browsers that allow it (Chrome and Edge).
@@ -1913,7 +2118,7 @@
           }
         }
 
-        // ===== 11. Rest reminder =====
+        // ===== 16. Rest reminder =====
 
         /** Counts playing time, so the game can suggest a rest. Times are in milliseconds. */
 
@@ -1944,7 +2149,7 @@
           return { played: 0, last: now };
         }
 
-        // ===== 12. Music =====
+        // ===== 17. Music =====
 
         /**
          * Original background music, composed by the program as it plays, so it never loops.
@@ -2303,7 +2508,7 @@
           }
         }
 
-        // ===== 13. The screen =====
+        // ===== 18. The screen =====
 
         /** The screen: draws the game, animates each turn and reads taps, clicks and arrow keys. */
 
@@ -2349,6 +2554,7 @@
           () => showMessage(text().autosaveFailed(autosave.fileName)),
         );
         const shared = new SharedScores(store, showSharedChange);
+        const plays = new PlayCounter(store);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const boardElement = byId('board');
@@ -2590,6 +2796,7 @@
           // Save before animating, so closing the page mid-turn loses nothing.
           game = { id: game.id, state: result.state };
           store.saveGame(game);
+          plays.record(game.id, game.state.level);
           if (game.state.over) recordScore();
           try {
             for (const event of result.events) await animateEvent(event);
@@ -2904,6 +3111,7 @@
             make('h3', '', t.pictures),
             choices,
             saving,
+            make('p', 'detail', t.counting),
           ];
           if (!store.persistent) content.push(make('p', 'warning', t.notSaved));
           content.push(
@@ -3135,12 +3343,14 @@
         });
         window.addEventListener('online', () => {
           void shared.sync();
+          void plays.sync();
         });
 
         openGame();
         if (starting) showSettings();
         void resumeAutosave();
         void shared.sync();
+        void plays.sync();
       })();
     </script>
   </body>
