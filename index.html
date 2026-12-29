@@ -214,8 +214,27 @@
       .piece.arriving {
         animation: arrive 0.24s ease-out;
       }
-      .piece.clearing {
-        animation: vanish 0.42s ease-in forwards;
+      /* A cleared line shines twice, then goes. main.ts waits as long as this takes. */
+      .cell.clearing {
+        z-index: 1;
+      }
+      /* The glow is drawn once and only fades in and out, which stays smooth on slow phones. */
+      .cell.clearing::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: #ffe27a;
+        box-shadow:
+          0 0 0 3px #f2b705,
+          0 0 16px 6px rgb(255 205 60 / 75%);
+        opacity: 0;
+        animation: glow 0.36s ease-in-out 2;
+      }
+      .cell.clearing .piece {
+        animation:
+          shine 0.36s ease-in-out 2,
+          vanish 0.3s ease-in 0.72s forwards;
       }
       .points {
         position: absolute;
@@ -251,6 +270,20 @@
       @keyframes arrive {
         from {
           transform: scale(0);
+        }
+      }
+      @keyframes glow {
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes shine {
+        50% {
+          transform: scale(1.14);
+          opacity: 1;
+        }
+        to {
+          opacity: 0.45;
         }
       }
       @keyframes vanish {
@@ -383,7 +416,7 @@
         margin-bottom: 10px;
       }
       .tabs .button {
-        flex: 1;
+        flex: 1 1 auto;
         padding: 8px 4px;
       }
       .tabs .button[aria-pressed='true'] {
@@ -498,9 +531,12 @@
         .piece.arriving {
           animation: none;
         }
-        .piece.clearing {
+        .cell.clearing::before {
           animation: none;
-          opacity: 0.35;
+          opacity: 1;
+        }
+        .cell.clearing .piece {
+          animation: none;
         }
         .points {
           animation: none;
@@ -595,7 +631,8 @@
           restMinutes: 5,
         };
 
-        /** Difficulty levels, easiest first. Fewer kinds and fewer new pieces make longer games. */
+        /** Levels, easiest first. Their short names are stored with scores, so never change those; the names
+         * that players see are in strings.ts. Fewer kinds and fewer new pieces make longer games. */
         const LEVELS = {
           easy: { kindCount: 5, piecesPerTurn: 3 },
           normal: { kindCount: 6, piecesPerTurn: 3 },
@@ -604,7 +641,9 @@
         };
 
         const LEVEL_IDS = Object.keys(LEVELS);
-        const DEFAULT_LEVEL = 'classic';
+        const DEFAULT_LEVEL = 'easy';
+        /** The rules from before there were levels. Scores and games from that time belong here. */
+        const ORIGINAL_LEVEL = 'classic';
         const isLevel = (value) => LEVEL_IDS.some((id) => id === value);
 
         /** Where shared lists are kept; see textstore.ts. */
@@ -687,7 +726,7 @@
           breakSkip: 'Continue now',
           breakContinue: 'Continue',
           level: 'Level',
-          levels: { easy: 'Basic', normal: 'Skilled', classic: 'Classic', hard: 'Expert' },
+          levels: { easy: 'Basic', normal: 'Skilled', classic: 'Challenge', hard: 'Crazy' },
           levelDetail: (kinds, perTurn) => `${kinds} kinds · ${perTurn} new each turn`,
           counting: 'Counts games played, with network address (IP).',
           sharedOffline: 'Could not connect. Your scores are safe and will be shared later.',
@@ -786,7 +825,7 @@
           breakSkip: '现在继续',
           breakContinue: '继续玩',
           level: '级别',
-          levels: { easy: '基础', normal: '进阶', classic: '经典', hard: '挑战' },
+          levels: { easy: '基础', normal: '进阶', classic: '挑战', hard: '疯狂' },
           levelDetail: (kinds, perTurn) => `${kinds} 种图案 · 每次新增 ${perTurn} 个`,
           counting: '游戏会统计游玩次数和所用的网络地址（IP）。',
           sharedOffline: '暂时连不上网络。得分已存好，以后会自动共享。',
@@ -1243,7 +1282,7 @@
 
         /** The picture sets. Names are in strings.ts; the first set is the default. */
 
-        const SET_IDS = ['critters', 'companions', 'spirits', 'animals', 'garden'];
+        const SET_IDS = ['companions', 'critters', 'spirits', 'animals', 'garden'];
 
         const drawn = (draw) =>
           PAPERS.map((_, kind) => `data:image/svg+xml,${encodeURIComponent(draw(kind))}`);
@@ -1475,7 +1514,7 @@
           )
             return null;
           if (v.level === undefined) {
-            return { id, name, level: DEFAULT_LEVEL, score: score * OLD_SCORE_FACTOR, finishedAt };
+            return { id, name, level: ORIGINAL_LEVEL, score: score * OLD_SCORE_FACTOR, finishedAt };
           }
           return isLevel(v.level) ? { id, name, level: v.level, score, finishedAt } : null;
         }
@@ -1490,7 +1529,7 @@
           if (!isObject(v) || typeof v.id !== 'string' || !isObject(v.state)) return null;
           const { board, next, score, moves, over } = v.state;
           const old = v.state.level === undefined;
-          const level = old ? DEFAULT_LEVEL : v.state.level;
+          const level = old ? ORIGINAL_LEVEL : v.state.level;
           if (!isLevel(level)) return null;
           const { kindCount, piecesPerTurn } = LEVELS[level];
           const isKind = (k) => Number.isInteger(k) && k >= 0 && k < kindCount;
@@ -1570,7 +1609,7 @@
           const oldGame = (level) => {
             const name = getSetting('player');
             return (
-              read(`unfinished/${level}/${name}`) ?? (level === DEFAULT_LEVEL ? read(`game/${name}`) : null)
+              read(`unfinished/${level}/${name}`) ?? (level === ORIGINAL_LEVEL ? read(`game/${name}`) : null)
             );
           };
           const loadGame = (level) => {
@@ -2736,12 +2775,13 @@
               drawNext();
               return sleep(260);
             case 'clear': {
-              for (const cell of event.cells) cells[cell].firstElementChild?.classList.add('clearing');
+              for (const cell of event.cells) cells[cell].classList.add('clearing');
               showPoints(event.cells, event.points);
               shownScore += event.points;
               drawScore();
-              await sleep(430);
+              await sleep(1020); // two shines and the vanishing, see style.css
               for (const cell of event.cells) {
+                cells[cell].classList.remove('clearing');
                 shown[cell] = null;
                 drawCell(cell);
               }
