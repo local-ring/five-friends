@@ -58,7 +58,7 @@
       }
 
       .bar {
-        width: max(var(--board), min(100%, 340px));
+        width: max(var(--board), min(100%, 440px));
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
@@ -69,6 +69,13 @@
       }
       .bar > :last-child {
         justify-self: end;
+      }
+      .turns {
+        display: flex;
+        gap: 6px;
+      }
+      .turns .button {
+        white-space: nowrap;
       }
       .label {
         color: var(--soft-ink);
@@ -95,6 +102,13 @@
       }
       .button:hover {
         filter: brightness(1.06);
+      }
+      .button:disabled {
+        color: var(--soft-ink);
+        font-weight: 400;
+        opacity: 0.6;
+        filter: none;
+        cursor: default;
       }
       :focus-visible {
         outline: 3px solid #1d5fae;
@@ -511,6 +525,9 @@
         .button {
           padding: 8px 10px;
         }
+        .turns {
+          flex-direction: column;
+        }
         .tools {
           gap: 6px;
         }
@@ -556,9 +573,12 @@
     </style>
   </head>
   <body>
-    <!-- Top: restart, the pieces that come next, and the score. The script fills in all wording. -->
+    <!-- Top: restart, undo, the pieces that come next, and the score. The script fills in all wording. -->
     <header class="bar">
-      <button id="restart" class="button" type="button"></button>
+      <div class="turns">
+        <button id="restart" class="button" type="button"></button>
+        <button id="undo" class="button quiet" type="button"></button>
+      </div>
       <div class="next">
         <span id="next-label" class="label"></span><span id="next" class="next-pieces"></span>
       </div>
@@ -625,6 +645,8 @@
           linePoints: [50, 100, 150, 200, 300],
           /** Crossing lines can clear more than 9: each piece beyond the list adds this much. */
           extraPoints: 100,
+          /** How many turns can be taken back in one game. */
+          undosPerGame: 3,
           /** Suggest a rest after this much playing time. */
           playMinutes: 30,
           /** Length of the suggested rest. */
@@ -675,6 +697,8 @@
         const en = {
           title: 'Five Friends',
           restart: 'Restart',
+          undo: (left) => `Undo ${left}`,
+          undoLabel: (left) => `Undo the last move, ${left} left in this game`,
           next: 'Next',
           score: 'Score',
           best: 'Best',
@@ -775,6 +799,8 @@
         const zh = {
           title: '五个好朋友',
           restart: '重新开始',
+          undo: (left) => `撤销 ${left}`,
+          undoLabel: (left) => `撤销上一步，这一局还能撤销 ${left} 次`,
           next: '下一批',
           score: '得分',
           best: '最高',
@@ -1459,6 +1485,32 @@
           return { state: { level: state.level, board, next, score, moves: state.moves + 1, over }, events };
         }
 
+        /**
+         * A game is its id, its current state, the states that can be brought back (oldest first), and how
+         * many undos are left. All of it is saved, so reloading the page does not give undos back.
+         */
+        const startGame = (id, state) => ({ id, state, past: [], undosLeft: CONFIG.undosPerGame });
+
+        /** Moves on to the state after a turn, keeping only as many earlier states as can still be used. */
+        function addTurn(game, state) {
+          const past = game.undosLeft > 0 ? [...game.past, game.state].slice(-game.undosLeft) : [];
+          return { ...game, state, past };
+        }
+
+        /** A finished game stays finished, because its score is already on the leaderboard. */
+        const canUndo = (game) => !game.state.over && game.undosLeft > 0 && game.past.length > 0;
+
+        /** Takes back the last turn, or returns null if that is not allowed. */
+        function undoTurn(game) {
+          if (!canUndo(game)) return null;
+          return {
+            ...game,
+            state: game.past[game.past.length - 1],
+            past: game.past.slice(0, -1),
+            undosLeft: game.undosLeft - 1,
+          };
+        }
+
         // ===== 11. Scores saved on this device =====
 
         /**
@@ -1524,12 +1576,12 @@
         /** Reads scores that come from outside this device, leaving out any with an unusable name. */
         const readRecords = (v) => toRecords(v).filter((r) => r.name === '' || cleanName(r.name) === r.name);
 
-        /** Reads an unfinished game, or returns null if it is damaged. */
-        function toSavedGame(v) {
-          if (!isObject(v) || typeof v.id !== 'string' || !isObject(v.state)) return null;
-          const { board, next, score, moves, over } = v.state;
-          const old = v.state.level === undefined;
-          const level = old ? ORIGINAL_LEVEL : v.state.level;
+        /** Reads the state of a game, or returns null if it is damaged. */
+        function toState(v) {
+          if (!isObject(v)) return null;
+          const { board, next, score, moves, over } = v;
+          const old = v.level === undefined;
+          const level = old ? ORIGINAL_LEVEL : v.level;
           if (!isLevel(level)) return null;
           const { kindCount, piecesPerTurn } = LEVELS[level];
           const isKind = (k) => Number.isInteger(k) && k >= 0 && k < kindCount;
@@ -1544,10 +1596,21 @@
             isScore(moves) &&
             typeof over === 'boolean';
           if (!valid) return null;
-          return {
-            id: v.id,
-            state: { level, board, next, score: old ? score * OLD_SCORE_FACTOR : score, moves, over },
-          };
+          return { level, board, next, score: old ? score * OLD_SCORE_FACTOR : score, moves, over };
+        }
+
+        /** Reads an unfinished game, or returns null if it is damaged. Games from before undo get all undos. */
+        function toSavedGame(v) {
+          if (!isObject(v) || typeof v.id !== 'string') return null;
+          const state = toState(v.state);
+          if (!state) return null;
+          const game = startGame(v.id, state);
+          if (v.undosLeft === undefined) return game;
+          // Damaged undo information costs the undos, never the game.
+          const undosLeft = isScore(v.undosLeft) ? Math.min(v.undosLeft, CONFIG.undosPerGame) : 0;
+          const past = Array.isArray(v.past) ? v.past.map(toState) : [];
+          const usable = undosLeft > 0 && past.every((s) => s !== null && s.level === state.level && !s.over);
+          return { ...game, undosLeft, past: usable ? past.slice(-undosLeft) : [] };
         }
 
         function memoryStorage() {
@@ -2629,7 +2692,7 @@
         let starting = store.getSetting('level') === null;
 
         const music = new Music(musicOn, mood);
-        const freshGame = () => ({ id: newId(), state: newGame(Math.random, level) });
+        const freshGame = () => startGame(newId(), newGame(Math.random, level));
         let game = freshGame();
         /** What the screen shows. It trails the real state while a turn is being animated. */
         let shown = [...game.state.board];
@@ -2697,6 +2760,13 @@
           holder.setAttribute('aria-label', game.state.next.map(kindName).join(', '));
         }
 
+        function drawUndo() {
+          const button = byId('undo');
+          button.textContent = text().undo(game.undosLeft);
+          button.setAttribute('aria-label', text().undoLabel(game.undosLeft));
+          button.disabled = !canUndo(game);
+        }
+
         function drawLabels() {
           const t = text();
           document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
@@ -2722,6 +2792,7 @@
           drawSelection();
           drawScore();
           drawNext();
+          drawUndo();
         }
 
         function showMessage(words) {
@@ -2834,8 +2905,9 @@
           drawSelection();
           const previousBest = store.best(level);
           // Save before animating, so closing the page mid-turn loses nothing.
-          game = { id: game.id, state: result.state };
+          game = addTurn(game, result.state);
           store.saveGame(game);
+          drawUndo();
           plays.record(game.id, game.state.level);
           if (game.state.over) recordScore();
           try {
@@ -2868,6 +2940,13 @@
         }
 
         const startNewGame = () => show(freshGame());
+
+        /** Takes back the last turn. The board, the next pieces and the score all return to what they were. */
+        function undo() {
+          if (busy) return;
+          const earlier = undoTurn(game);
+          if (earlier) show(earlier);
+        }
 
         function restart() {
           if (busy) return;
@@ -3348,6 +3427,7 @@
         });
 
         byId('restart').addEventListener('click', restart);
+        byId('undo').addEventListener('click', undo);
         byId('leaderboard').addEventListener('click', () => {
           showLeaderboard();
           void shared.sync();
